@@ -90,24 +90,8 @@ $('#yr').textContent = new Date().getFullYear();
   setTimeout(tick, 1800);
 })();
 
-/* ---------- Tarjetas del inicio: se mueven con el cursor ---------- */
-const stack = $('#stack');
-if (!reduced && matchMedia('(hover:hover)').matches) {
-  stack.addEventListener('mousemove', e => {
-    const r = stack.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width - 0.5;
-    const y = (e.clientY - r.top) / r.height - 0.5;
-    $$('.card', stack).forEach(c => {
-      const d = +c.dataset.depth;
-      c.style.setProperty('--tx', (x * d).toFixed(1) + 'px');
-      c.style.setProperty('--ty', (y * d).toFixed(1) + 'px');
-    });
-  });
-  stack.addEventListener('mouseleave', () =>
-    $$('.card', stack).forEach(c => { c.style.setProperty('--tx', '0px'); c.style.setProperty('--ty', '0px'); })
-  );
-}
-$$('.card', stack).forEach(c => c.addEventListener('click', () => {
+/* ---------- Panel del inicio: abre el proyecto en el visor ---------- */
+$$('#stack [data-go]').forEach(c => c.addEventListener('click', () => {
   setProject(c.dataset.go);
   $('#proyectos').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
 }));
@@ -248,7 +232,7 @@ $('#copyMail').addEventListener('click', async e => {
 });
 
 /* ---------- Aparicion al hacer scroll ---------- */
-const targets = $$('.hero-text, .hero-stack, .sc-head, .sc-tabs, .sc-body, .services h2, .svc, .b-left, .b-right, .process h2, .steps li, .about-card, .contact h2, .contact p, .contact .hero-btns');
+const targets = $$('.hero-text, .hero-panel, .sc-head, .sc-tabs, .sc-body, .services h2, .svc, .b-left, .b-right, .process h2, .steps li, .about-card, .contact h2, .contact p, .contact .hero-btns');
 const io = new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting) {
     const el = e.target;
