@@ -47,6 +47,21 @@ const PROJECTS = {
       'Repaso espaciado e historias',
       'Se instala en el celular como una app'
     ]
+  },
+  pliego: {
+    name: 'Pliego',
+    type: 'Producto propio · Aplicación web',
+    url: 'pliego.lat',
+    link: 'https://pliego.lat',
+    desc: 'Herramientas PDF y trámites de Colombia en el navegador. Los archivos se procesan en el dispositivo y no se suben a ningún servidor.',
+    tags: ['React 19 + Vite', 'Cloudflare Workers', 'D1', 'Workers AI', 'PWA'],
+    feats: [
+      '47 herramientas PDF: unir, comprimir, OCR, firmar y más',
+      'Trámites: cuenta de cobro, cédula por ambas caras, PDF a peso exacto',
+      'Convertidor universal entre formatos y asistente con IA',
+      'Cuentas y plan Pro con pagos por Mercado Pago',
+      '51 guías, modo claro y oscuro, se instala como app'
+    ]
   }
 };
 
