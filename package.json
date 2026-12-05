@@ -1,0 +1,13 @@
+{
+  "name": "royzeer-portafolio",
+  "private": true,
+  "type": "module",
+  "description": "Portafolio de Roycer Cervantes. Sitio estatico: no necesita build para publicarse.",
+  "scripts": {
+    "grabar": "node scripts/grabar-demos.js",
+    "servir": "npx --yes serve -l 4173 ."
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  }
+}

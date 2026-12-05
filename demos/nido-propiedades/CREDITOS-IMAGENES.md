@@ -1,0 +1,28 @@
+# Imágenes de Nido Propiedades | Casas, apartamentos y proyectos
+
+Todas las fotos son de Pexels, con licencia de uso libre (https://www.pexels.com/license/). Son fotos de banco: las personas y lugares no tienen relación con el negocio, que es ficticio.
+
+- p0-0.webp: https://www.pexels.com/photo/106399/ (Licencia Pexels, uso libre)
+- p0-1.webp: https://www.pexels.com/photo/2724749/ (Licencia Pexels, uso libre)
+- p0-2.webp: https://www.pexels.com/photo/271624/ (Licencia Pexels, uso libre)
+- p1-0.webp: https://www.pexels.com/photo/14821862/ (Licencia Pexels, uso libre)
+- p1-1.webp: https://www.pexels.com/photo/7214166/ (Licencia Pexels, uso libre)
+- p1-2.webp: https://www.pexels.com/photo/1080721/ (Licencia Pexels, uso libre)
+- p2-0.webp: https://www.pexels.com/photo/1396132/ (Licencia Pexels, uso libre)
+- p2-1.webp: https://www.pexels.com/photo/1571460/ (Licencia Pexels, uso libre)
+- p2-2.webp: https://www.pexels.com/photo/164595/ (Licencia Pexels, uso libre)
+- p3-0.webp: https://www.pexels.com/photo/4906392/ (Licencia Pexels, uso libre)
+- p3-1.webp: https://www.pexels.com/photo/8089195/ (Licencia Pexels, uso libre)
+- p3-2.webp: https://www.pexels.com/photo/276724/ (Licencia Pexels, uso libre)
+- p4-0.webp: https://www.pexels.com/photo/2387630/ (Licencia Pexels, uso libre)
+- p4-1.webp: https://www.pexels.com/photo/2062736/ (Licencia Pexels, uso libre)
+- p5-0.webp: https://www.pexels.com/photo/280222/ (Licencia Pexels, uso libre)
+- p6-0.webp: https://www.pexels.com/photo/1396122/ (Licencia Pexels, uso libre)
+- p6-1.webp: https://www.pexels.com/photo/1643383/ (Licencia Pexels, uso libre)
+- p6-2.webp: https://www.pexels.com/photo/271624/ (Licencia Pexels, uso libre)
+- p7-0.webp: https://www.pexels.com/photo/6489118/ (Licencia Pexels, uso libre)
+- p7-1.webp: https://www.pexels.com/photo/1571453/ (Licencia Pexels, uso libre)
+- proy1.webp: https://www.pexels.com/photo/1216589/ (Licencia Pexels, uso libre)
+- proy2.webp: https://www.pexels.com/photo/3990359/ (Licencia Pexels, uso libre)
+- hero.webp: https://www.pexels.com/photo/1396122/ (Licencia Pexels, uso libre)
+- vende.webp: https://www.pexels.com/photo/7578939/ (Licencia Pexels, uso libre)

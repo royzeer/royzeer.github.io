@@ -1,4 +1,5 @@
 // Portafolio - Roycer Cervantes
+import { mountDemos } from './demos-ui.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -67,8 +68,19 @@ const PROJECTS = {
 
 /* ---------- Navegacion ---------- */
 const nav = $('#nav');
-$('#navToggle').addEventListener('click', () => nav.classList.toggle('open'));
-$$('#navLinks a').forEach(a => a.addEventListener('click', () => nav.classList.remove('open')));
+const toggle = $('#navToggle');
+const setMenu = open => { nav.classList.toggle('open', open); toggle.setAttribute('aria-expanded', open); toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú'); };
+toggle.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+$$('#navLinks a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) setMenu(false); });
+
+/* Enlace activo del menu segun la seccion visible */
+const navMap = new Map($$('#navLinks a[href^="#"]').map(a => [a.getAttribute('href').slice(1), a]));
+const spy = new IntersectionObserver(es => es.forEach(e => {
+  const a = navMap.get(e.target.id);
+  if (a && e.isIntersecting) { navMap.forEach(x => x.classList.remove('active')); a.classList.add('active'); }
+}), { rootMargin: '-45% 0px -50% 0px' });
+navMap.forEach((a, id) => { const sec = document.getElementById(id); sec && spy.observe(sec); });
 addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 30), { passive: true });
 $('#yr').textContent = new Date().getFullYear();
 
@@ -122,13 +134,13 @@ function render(infoToo) {
 }
 function setProject(id) {
   current = id;
-  $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.p === id));
+  $$('#tabs button').forEach(b => { const on = b.dataset.p === id; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   render(true);
 }
 function setDevice(d) {
   dev = d;
   device.className = 'device ' + d;
-  $$('#deviceSeg button').forEach(b => b.classList.toggle('on', b.dataset.d === d));
+  $$('#deviceSeg button').forEach(b => { const on = b.dataset.d === d; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   render(false);
 }
 $$('#tabs button').forEach(b => b.addEventListener('click', () => setProject(b.dataset.p)));
@@ -196,12 +208,12 @@ function buildPreview(animateKey) {
 }
 function setBiz(v) {
   biz = v;
-  $$('#bizChips button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  $$('#bizChips button').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   buildPreview('all');
 }
 $$('#bizChips button').forEach(b => b.addEventListener('click', () => setBiz(b.dataset.v)));
 $$('#featChips button').forEach(b => b.addEventListener('click', () => {
-  b.classList.toggle('on');
+  b.setAttribute('aria-pressed', b.classList.toggle('on'));
   buildPreview(b.dataset.f);
 }));
 $$('[data-pick]').forEach(a => a.addEventListener('click', () => setBiz(a.dataset.pick)));
@@ -232,12 +244,31 @@ $('#copyMail').addEventListener('click', async e => {
 });
 
 /* ---------- Aparicion al hacer scroll ---------- */
-const targets = $$('.hero-text, .hero-panel, .sc-head, .sc-tabs, .sc-body, .services h2, .svc, .b-left, .b-right, .process h2, .steps li, .about-card, .contact h2, .contact p, .contact .hero-btns');
-const io = new IntersectionObserver(es => es.forEach(e => {
-  if (e.isIntersecting) {
-    const el = e.target;
-    el.classList.add('in'); io.unobserve(el);
-    setTimeout(() => { el.classList.remove('rv', 'in'); el.style.transitionDelay = ''; }, 1300);
-  }
-}), { threshold: 0.1 });
-targets.forEach((el, i) => { el.classList.add('rv'); el.style.transitionDelay = (i % 4) * 70 + 'ms'; io.observe(el); });
+const io = reduced ? null : new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  const el = e.target;
+  el.classList.add('in'); io.unobserve(el);
+  setTimeout(() => { el.classList.remove('rv', 'in'); el.style.transitionDelay = ''; }, 1400);
+}), { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+
+function watch(els, stagger) {
+  if (!io) return;
+  els.forEach((el, i) => {
+    el.classList.add('rv');
+    el.style.transitionDelay = (stagger ? (i % 3) * 90 : 0) + 'ms';
+    io.observe(el);
+  });
+}
+watch($$('.sc-head, .sc-tabs, .sc-body, .b-left, .b-right, .process h2, .process .kicker, .contact h2, .contact p, .contact .hero-btns'), false);
+watch($$('.rv-up'), false);
+watch($$('.steps li'), true);
+watch($$('.skill'), true);
+
+/* ---------- Demos para clientes ---------- */
+mountDemos({
+  grid: $('#demoGrid'),
+  filters: $('#demoFilters'),
+  share: $('#shareLink'),
+  onRender: grid => watch($$('.dcard', grid), true)
+});
+

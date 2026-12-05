@@ -3,58 +3,71 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Roycer Cervantes — Desarrollo web</title>
-<meta name="description" content="Roycer Cervantes. Páginas web y aplicaciones a medida para negocios en Santa Marta.">
+<title>Roycer Cervantes — Páginas web y aplicaciones para negocios</title>
+<meta name="description" content="Roycer Cervantes diseña y programa páginas web y aplicaciones para negocios: rápidas, pensadas para el celular y conectadas a WhatsApp. Mira proyectos en línea y demos por sector.">
 <meta name="author" content="Roycer Cervantes">
-<meta property="og:title" content="Roycer Cervantes — Desarrollo web">
-<meta property="og:description" content="Páginas web y aplicaciones a medida para negocios en Santa Marta.">
-<meta property="og:image" content="img/shots/pliego-card.jpg">
+<link rel="canonical" href="https://royzeer.github.io/">
 <meta property="og:type" content="website">
+<meta property="og:locale" content="es_CO">
+<meta property="og:url" content="https://royzeer.github.io/">
+<meta property="og:title" content="Roycer Cervantes — Páginas web y aplicaciones para negocios">
+<meta property="og:description" content="Proyectos en línea y demos de páginas web para clínicas, restaurantes, tiendas y negocios de servicios.">
+<meta property="og:image" content="https://royzeer.github.io/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ecebe8">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400;500;600&family=Silkscreen&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=20261127b">
+<link rel="preload" as="image" href="img/shots/pliego-card.jpg">
+<link rel="stylesheet" href="css/styles.css?v=20261204">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Roycer Cervantes","url":"https://royzeer.github.io/","jobTitle":"Desarrollo web","email":"mailto:stebanc1703@gmail.com","sameAs":["https://github.com/royzeer","https://www.linkedin.com/in/roycer-cervantes"],"knowsAbout":["Desarrollo web","React","Node.js","MySQL","Cloudflare Workers","Diseño web"]}
+</script>
 </head>
 <body>
+<a class="skip" href="#main">Saltar al contenido</a>
 
 <!-- ===================== NAV ===================== -->
 <header class="nav" id="nav">
-  <a href="#inicio" class="brand"><span class="px">RC</span> Roycer Cervantes</a>
-  <nav class="nav-links" id="navLinks">
+  <a href="#inicio" class="brand" aria-label="Roycer Cervantes, inicio"><span class="px">RC</span> Roycer Cervantes</a>
+  <nav class="nav-links" id="navLinks" aria-label="Principal">
     <a href="#proyectos">Proyectos</a>
-    <a href="#servicios">Servicios</a>
-    <a href="#arma">Arma tu página</a>
-    <a href="#contacto" class="nav-cta">Hablemos</a>
+    <a href="#sobre-mi">Sobre mí</a>
+    <a href="#demos">Demos</a>
+    <a href="#proceso">Proceso</a>
+    <a href="#contacto" class="nav-cta">Contactar</a>
   </nav>
-  <button class="nav-toggle" id="navToggle" aria-label="Abrir menú"><i></i><i></i></button>
+  <button class="nav-toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="navLinks"><i></i><i></i></button>
 </header>
 
-<main>
+<main id="main">
 
 <!-- ===================== HERO ===================== -->
 <section class="hero" id="inicio">
   <div class="hero-text">
-    <span class="status"><i></i>Disponible para proyectos · Santa Marta</span>
-    <h1>Páginas web para tu <span class="rot"><span id="rotWord">restaurante</span><b class="caret"></b></span></h1>
-    <p>Soy Roycer Cervantes. Diseño y programo páginas que se ven bien en el celular, cargan rápido y llevan a tus clientes directo a tu WhatsApp.</p>
-    <div class="hero-btns">
-      <a href="#proyectos" class="btn dark">Probar mis proyectos <span>&darr;</span></a>
-      <a href="#arma" class="btn line">Armar mi página</a>
+    <span class="status in-1"><i></i>Disponible para proyectos · Colombia y Latinoamérica</span>
+    <p class="hero-name in-2">Roycer Cervantes <span>— diseño y desarrollo web</span></p>
+    <h1 class="in-3">Páginas web para tu <span class="rot"><span id="rotWord">restaurante</span><b class="caret"></b></span></h1>
+    <p class="hero-sub in-4">Diseño y programo páginas que se ven bien en el celular, cargan rápido y llevan a tus clientes directo a tu WhatsApp.</p>
+    <div class="hero-btns in-5">
+      <a href="#demos" class="btn dark">Ver demos <span aria-hidden="true">&darr;</span></a>
+      <a href="#contacto" class="btn line">Contactar</a>
     </div>
   </div>
 
-  <div class="hero-panel" id="stack" aria-label="Mis proyectos">
+  <div class="hero-panel in-panel" id="stack" aria-label="Mis proyectos">
     <div class="hp-top">
       <span class="hp-live"><i></i>En línea ahora</span>
       <span class="px hp-count">04</span>
     </div>
     <ul class="hp-list">
-      <li><button data-go="pliego"><img src="img/shots/pliego-card.jpg" alt="" width="88" height="55"><span class="hp-txt"><b>Pliego</b><small>Herramientas PDF · pliego.lat</small></span><span class="hp-arrow">&rarr;</span></button></li>
-      <li><button data-go="edward"><img src="img/shots/edward-card.jpg" alt="" width="88" height="55"><span class="hp-txt"><b>Edward Parrillata</b><small>Restaurante · edwardparrillata.com</small></span><span class="hp-arrow">&rarr;</span></button></li>
-      <li><button data-go="kuadri"><img src="img/shots/kuadri-card.jpg" alt="" width="88" height="55"><span class="hp-txt"><b>Kuadri</b><small>Organizador de estudio · kuadri.vercel.app</small></span><span class="hp-arrow">&rarr;</span></button></li>
-      <li><button data-go="orbezu"><img src="img/shots/orbezu-card.jpg" alt="" width="88" height="55"><span class="hp-txt"><b>Orbezu</b><small>Idiomas por voz · orbezu.vercel.app</small></span><span class="hp-arrow">&rarr;</span></button></li>
+      <li><button data-go="pliego"><img src="img/shots/pliego-card.jpg" alt="" width="88" height="55"><span class="hp-txt"><b>Pliego</b><small>Herramientas PDF · pliego.lat</small></span><span class="hp-arrow" aria-hidden="true">&rarr;</span></button></li>
+      <li><button data-go="edward"><img src="img/shots/edward-card.jpg" alt="" width="88" height="55"><span class="hp-txt"><b>Edward Parrillata</b><small>Restaurante · edwardparrillata.com</small></span><span class="hp-arrow" aria-hidden="true">&rarr;</span></button></li>
+      <li><button data-go="kuadri"><img src="img/shots/kuadri-card.jpg" alt="" width="88" height="55"><span class="hp-txt"><b>Kuadri</b><small>Organizador de estudio · kuadri.vercel.app</small></span><span class="hp-arrow" aria-hidden="true">&rarr;</span></button></li>
+      <li><button data-go="orbezu"><img src="img/shots/orbezu-card.jpg" alt="" width="88" height="55"><span class="hp-txt"><b>Orbezu</b><small>Idiomas por voz · orbezu.vercel.app</small></span><span class="hp-arrow" aria-hidden="true">&rarr;</span></button></li>
     </ul>
     <div class="hp-foot">
       <span><b>Celular</b>primero</span>
@@ -65,8 +78,8 @@
 </section>
 
 <div class="marquee" aria-hidden="true"><div class="marquee-in">
-  <span>Restaurantes</span><b>✦</b><span>Hostales</span><b>✦</b><span>Tiendas</span><b>✦</b><span>Barberías</span><b>✦</b><span>Consultorios</span><b>✦</b><span>Emprendimientos</span><b>✦</b>
-  <span>Restaurantes</span><b>✦</b><span>Hostales</span><b>✦</b><span>Tiendas</span><b>✦</b><span>Barberías</span><b>✦</b><span>Consultorios</span><b>✦</b><span>Emprendimientos</span><b>✦</b>
+  <span>Clínicas</span><b>&#9632;</b><span>Restaurantes</span><b>&#9632;</b><span>Gimnasios</span><b>&#9632;</b><span>Spas</span><b>&#9632;</b><span>Inmobiliarias</span><b>&#9632;</b><span>Talleres</span><b>&#9632;</b><span>Veterinarias</span><b>&#9632;</b><span>Tiendas</span><b>&#9632;</b>
+  <span>Clínicas</span><b>&#9632;</b><span>Restaurantes</span><b>&#9632;</b><span>Gimnasios</span><b>&#9632;</b><span>Spas</span><b>&#9632;</b><span>Inmobiliarias</span><b>&#9632;</b><span>Talleres</span><b>&#9632;</b><span>Veterinarias</span><b>&#9632;</b><span>Tiendas</span><b>&#9632;</b>
 </div></div>
 
 <!-- ===================== PROYECTOS (visor interactivo) ===================== -->
@@ -79,27 +92,27 @@
     <p>Son capturas reales de las páginas en línea. Elige un proyecto, cambia entre computador y celular, y desliza dentro de la pantalla.</p>
   </div>
 
-  <div class="sc-tabs" role="tablist" id="tabs">
-    <button role="tab" data-p="edward" class="on"><small>01</small>Edward Parrillata</button>
-    <button role="tab" data-p="kuadri"><small>02</small>Kuadri</button>
-    <button role="tab" data-p="orbezu"><small>03</small>Orbezu</button>
-    <button role="tab" data-p="pliego"><small>04</small>Pliego</button>
+  <div class="sc-tabs" role="tablist" id="tabs" aria-label="Proyectos">
+    <button role="tab" data-p="edward" class="on" aria-selected="true"><small>01</small>Edward Parrillata</button>
+    <button role="tab" data-p="kuadri" aria-selected="false"><small>02</small>Kuadri</button>
+    <button role="tab" data-p="orbezu" aria-selected="false"><small>03</small>Orbezu</button>
+    <button role="tab" data-p="pliego" aria-selected="false"><small>04</small>Pliego</button>
   </div>
 
   <div class="sc-body">
     <div class="sc-view">
       <div class="sc-tools">
-        <div class="seg" id="deviceSeg">
-          <button data-d="desk" class="on">Computador</button>
-          <button data-d="mob">Celular</button>
+        <div class="seg" id="deviceSeg" role="group" aria-label="Dispositivo">
+          <button data-d="desk" class="on" aria-pressed="true">Computador</button>
+          <button data-d="mob" aria-pressed="false">Celular</button>
         </div>
-        <button class="play" id="playBtn"><span class="ico"></span><span id="playTxt">Recorrer sola</span></button>
+        <button class="play" id="playBtn"><span class="ico" aria-hidden="true"></span><span id="playTxt">Recorrer sola</span></button>
       </div>
 
       <div class="device desk" id="device">
-        <div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url" id="scUrl">edwardparrillata.com</span></div>
+        <div class="chrome"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="url" id="scUrl">edwardparrillata.com</span></div>
         <div class="viewport" id="viewport" tabindex="0" aria-label="Captura de la página, deslizable">
-          <img id="shot" src="img/shots/edward-desk.jpg" alt="Captura de Edward Parrillata">
+          <img id="shot" src="img/shots/edward-desk.jpg" alt="Captura de Edward Parrillata" width="1100" height="5246" loading="lazy" decoding="async">
         </div>
         <div class="progress"><i id="prog"></i></div>
       </div>
@@ -112,50 +125,103 @@
       <p id="scDesc"></p>
       <ul class="tags" id="scTags"></ul>
       <ul class="feats" id="scFeats"></ul>
-      <a class="btn light" id="scLink" href="#" target="_blank" rel="noopener">Abrir la página <span>&#8599;</span></a>
+      <a class="btn light" id="scLink" href="http://edwardparrillata.com" target="_blank" rel="noopener">Abrir la página <span aria-hidden="true">&#8599;</span></a>
     </aside>
   </div>
 </section>
 
-<!-- ===================== SERVICIOS ===================== -->
-<section class="services" id="servicios">
-  <span class="kicker">Servicios</span>
-  <h2>Una página pensada para cada tipo de negocio</h2>
-  <div class="svc-grid">
-    <article class="svc"><span class="n">01</span><h3>Restaurantes</h3><p>Carta con precios, fotos de los platos, reservas, horario y pedidos a domicilio por WhatsApp.</p><a href="#arma" data-pick="restaurante">Armar la mía &rarr;</a></article>
-    <article class="svc"><span class="n">02</span><h3>Hostales</h3><p>Habitaciones con fotos, servicios, cómo llegar y un botón claro para reservar.</p><a href="#arma" data-pick="hostal">Armar la mía &rarr;</a></article>
-    <article class="svc"><span class="n">03</span><h3>Tiendas</h3><p>Catálogo de productos con precios y pedido directo, sin depender solo de Instagram.</p><a href="#arma" data-pick="tienda">Armar la mía &rarr;</a></article>
-    <article class="svc"><span class="n">04</span><h3>Servicios y citas</h3><p>Barberías, consultorios y talleres que muestran lo que hacen y agendan clientes.</p><a href="#arma" data-pick="negocio de servicios">Armar la mía &rarr;</a></article>
+<!-- ===================== SOBRE MI + HABILIDADES ===================== -->
+<section class="about" id="sobre-mi">
+  <div class="about-grid">
+    <div class="about-intro rv-up">
+      <span class="kicker">Sobre mí</span>
+      <h2>Programo y diseño: me importa que funcione y que se vea bien</h2>
+    </div>
+    <div class="about-copy rv-up">
+      <p class="lead">Tecnólogo en formación en Análisis y Desarrollo de Software (SENA) y técnico en Diseño e Integración de Multimedia.</p>
+      <p>Trabajé en atención al cliente y caja en un restaurante, así que sé lo que un negocio necesita de su página: que la gente vea la carta, el horario y pida en segundos.</p>
+      <a href="https://github.com/royzeer" target="_blank" rel="noopener" class="tlink">Ver mi GitHub <span aria-hidden="true">&#8599;</span></a>
+    </div>
   </div>
+
+  <div class="skills" id="habilidades">
+    <div class="skills-head rv-up">
+      <span class="kicker">Habilidades y tecnologías</span>
+      <p>Lo que uso en los proyectos que tengo en línea.</p>
+    </div>
+    <div class="skill-grid">
+      <article class="skill rv-up">
+        <span class="px n">01</span>
+        <h3>Frontend</h3>
+        <ul><li>HTML, CSS y JavaScript</li><li>React 19</li><li>Vite</li><li>PWA instalables</li></ul>
+      </article>
+      <article class="skill rv-up">
+        <span class="px n">02</span>
+        <h3>Backend y datos</h3>
+        <ul><li>Node.js y Express</li><li>MySQL</li><li>Cloudflare Workers</li><li>Cloudflare D1</li></ul>
+      </article>
+      <article class="skill rv-up">
+        <span class="px n">03</span>
+        <h3>Integraciones</h3>
+        <ul><li>Login con Google</li><li>Pagos con Mercado Pago</li><li>Workers AI</li><li>Reconocimiento de voz</li></ul>
+      </article>
+      <article class="skill rv-up">
+        <span class="px n">04</span>
+        <h3>Diseño</h3>
+        <ul><li>Diseño e integración multimedia</li><li>Diseño adaptado a celular</li><li>Modo claro y oscuro</li><li>Botones directos a WhatsApp</li></ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== DEMOS PARA CLIENTES ===================== -->
+<section class="demos" id="demos">
+  <div class="demos-head">
+    <div class="rv-up">
+      <span class="kicker">Demos por sector</span>
+      <h2>Así se puede ver la página de tu negocio</h2>
+    </div>
+    <p class="rv-up">Diez páginas de ejemplo, una por tipo de negocio. Los negocios son ficticios; el diseño y el código son reales. Mira el recorrido en video o abre la demo completa.</p>
+  </div>
+
+  <div class="filters-row rv-up">
+    <div class="filters" id="demoFilters" role="tablist" aria-label="Filtrar demos por sector"></div>
+    <button class="share-link" id="shareLink" type="button" hidden>
+      <span class="share-ico" aria-hidden="true"></span><span id="shareTxt">Copiar link de este sector</span>
+    </button>
+  </div>
+
+  <div class="demo-grid" id="demoGrid" aria-live="polite"></div>
+  <noscript><p class="noscript">Activa JavaScript para ver las demos, o ábrelas directamente en <a href="demos/alba-sonrisa/">/demos/</a>.</p></noscript>
 </section>
 
 <!-- ===================== ARMA TU PAGINA ===================== -->
 <section class="builder" id="arma">
   <div class="b-left">
     <span class="kicker">Arma tu página</span>
-    <h2>Elige lo que necesitas y mira cómo queda</h2>
+    <h2>¿Tu negocio no está? Elige lo que necesitas y mira cómo queda</h2>
 
     <p class="b-label">1. ¿Qué negocio tienes?</p>
     <div class="chips" id="bizChips">
-      <button data-v="restaurante" class="on">Restaurante</button>
-      <button data-v="hostal">Hostal</button>
-      <button data-v="tienda">Tienda</button>
-      <button data-v="negocio de servicios">Servicios</button>
-      <button data-v="negocio">Otro</button>
+      <button data-v="restaurante" class="on" aria-pressed="true">Restaurante</button>
+      <button data-v="hostal" aria-pressed="false">Hostal</button>
+      <button data-v="tienda" aria-pressed="false">Tienda</button>
+      <button data-v="negocio de servicios" aria-pressed="false">Servicios</button>
+      <button data-v="negocio" aria-pressed="false">Otro</button>
     </div>
 
     <p class="b-label">2. ¿Qué quieres que tenga?</p>
     <div class="chips multi" id="featChips">
-      <button data-f="catalogo" class="on">Carta o catálogo</button>
-      <button data-f="fotos" class="on">Galería de fotos</button>
-      <button data-f="whatsapp" class="on">Pedidos por WhatsApp</button>
-      <button data-f="reservas">Reservas o citas</button>
-      <button data-f="mapa">Mapa y horario</button>
-      <button data-f="admin">Panel para editar yo mismo</button>
+      <button data-f="catalogo" class="on" aria-pressed="true">Carta o catálogo</button>
+      <button data-f="fotos" class="on" aria-pressed="true">Galería de fotos</button>
+      <button data-f="whatsapp" class="on" aria-pressed="true">Pedidos por WhatsApp</button>
+      <button data-f="reservas" aria-pressed="false">Reservas o citas</button>
+      <button data-f="mapa" aria-pressed="false">Mapa y horario</button>
+      <button data-f="admin" aria-pressed="false">Panel para editar yo mismo</button>
     </div>
 
     <div class="b-send">
-      <a class="btn dark" id="waSend" href="https://wa.me/573154930657" target="_blank" rel="noopener">Enviarme esta idea por WhatsApp <span>&rarr;</span></a>
+      <a class="btn dark" id="waSend" href="https://wa.me/573154930657" target="_blank" rel="noopener">Enviarme esta idea por WhatsApp <span aria-hidden="true">&rarr;</span></a>
       <small id="waPreview"></small>
     </div>
   </div>
@@ -173,7 +239,7 @@
 </section>
 
 <!-- ===================== PROCESO ===================== -->
-<section class="process">
+<section class="process" id="proceso">
   <span class="kicker">Proceso</span>
   <h2>De la idea a tu dominio en cuatro pasos</h2>
   <ol class="steps" id="steps">
@@ -184,25 +250,12 @@
   </ol>
 </section>
 
-<!-- ===================== SOBRE MI ===================== -->
-<section class="about">
-  <div class="about-card">
-    <span class="px big">RC</span>
-    <div>
-      <span class="kicker">Sobre mí</span>
-      <p class="lead">Tecnólogo en formación en Análisis y Desarrollo de Software (SENA) y técnico en Diseño e Integración de Multimedia. Programo y diseño: me importa que funcione y que se vea bien.</p>
-      <p>Trabajé en atención al cliente y caja en un restaurante, así que sé lo que un negocio necesita de su página: que la gente vea la carta, el horario y pida en segundos.</p>
-      <a href="https://github.com/royzeer" target="_blank" rel="noopener" class="tlink">Ver mi GitHub &#8599;</a>
-    </div>
-  </div>
-</section>
-
 <!-- ===================== CONTACTO ===================== -->
 <section class="contact" id="contacto">
   <h2>¿Hacemos la página<br>de tu negocio?</h2>
   <p>Escríbeme y conversamos sin compromiso.</p>
   <div class="hero-btns center">
-    <a href="https://wa.me/573154930657" target="_blank" rel="noopener" class="btn orange">WhatsApp 315 493 0657 <span>&rarr;</span></a>
+    <a href="https://wa.me/573154930657" target="_blank" rel="noopener" class="btn accent">WhatsApp 315 493 0657 <span aria-hidden="true">&rarr;</span></a>
     <button class="btn line-w" id="copyMail" data-mail="stebanc1703@gmail.com">stebanc1703@gmail.com <span class="copy-tag" id="copyTag">Copiar</span></button>
   </div>
 </section>
@@ -210,10 +263,25 @@
 </main>
 
 <footer>
-  <span><span class="px">RC</span> &copy; <span id="yr">2026</span> Roycer Cervantes · Santa Marta, Colombia</span>
-  <nav><a href="#proyectos">Proyectos</a><a href="#servicios">Servicios</a><a href="https://github.com/royzeer" target="_blank" rel="noopener">GitHub</a></nav>
+  <span><span class="px">RC</span> &copy; <span id="yr">2026</span> Roycer Cervantes · Colombia</span>
+  <nav aria-label="Pie de página"><a href="#proyectos">Proyectos</a><a href="#demos">Demos</a><a href="https://github.com/royzeer" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/roycer-cervantes" target="_blank" rel="noopener">LinkedIn</a></nav>
 </footer>
 
-<script src="js/main.js?v=20261127b"></script>
+<!-- Modal de video de las demos -->
+<dialog class="vmodal" id="videoModal" aria-labelledby="vmTitle">
+  <div class="vm-box">
+    <header class="vm-head">
+      <div><small id="vmType"></small><h3 id="vmTitle"></h3></div>
+      <button class="vm-close" id="vmClose" type="button" aria-label="Cerrar video"><i></i><i></i></button>
+    </header>
+    <div class="vm-media" id="vmMedia"></div>
+    <footer class="vm-foot">
+      <span>Recorrido en computador · sin sonido</span>
+      <a class="btn dark sm" id="vmOpen" href="#" target="_blank" rel="noopener">Abrir demo <span aria-hidden="true">&#8599;</span></a>
+    </footer>
+  </div>
+</dialog>
+
+<script type="module" src="js/main.js?v=20261204"></script>
 </body>
 </html>

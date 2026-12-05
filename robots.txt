@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /demos/
+Disallow: /scripts/
+
+Sitemap: https://royzeer.github.io/sitemap.xml
