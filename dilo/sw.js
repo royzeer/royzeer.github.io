@@ -1,6 +1,6 @@
 // Guarda la app completa en el teléfono para usarla sin internet.
-const V = 'dilo-1';
-const CORE = ['./', 'manifest.json', 'lexend.woff2', 'icons/icon-192.png', 'd/words.json', 'd/es.json'];
+const V = 'dilo-2';
+const CORE = ['./', 'manifest.json', 'lexend.woff2', 'icons/icon-192.png', 'd/words.json', 'd/es.json', 'd/forms.json'];
 const DATA = [...'abcdefghijklmnopqrstuvwxyz'].map(c => `d/${c}.json`);
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -17,6 +17,10 @@ self.addEventListener('fetch', e => {
       try { const r = await fetch(e.request); if (r.ok) c.put('./', r.clone()); return r; }
       catch { return hit || c.match('./'); }
     }
-    return hit || fetch(e.request);
+    if (hit && !e.request.url.endsWith('h/index.json')) return hit;
+    let r;
+    try { r = await fetch(e.request); } catch (x) { if (hit) return hit; throw x; }
+    if (r.ok && r.status === 200 && new URL(e.request.url).origin === location.origin) c.put(e.request, r.clone()); // audios: se guardan al usarlos
+    return r;
   }));
 });

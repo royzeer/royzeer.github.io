@@ -75,7 +75,7 @@ footer{color:var(--soft);font-size:14px;border-top:1px solid var(--line);padding
 <p id="none">Todavía no hay palabras guardadas.</p><button id="start" class="pri" type="button">Repasar</button><div id="rev" hidden></div><div id="sl" style="margin-top:14px"></div></section>
 </div>
 </main>
-<footer><div class="w">Significados y pronunciación: <a href="https://www.wiktionary.org/">Wiktionary</a>, vía Langle (CC BY-SA 4.0, con partes escritas por IA). Frases: <a href="https://tatoeba.org/">Tatoeba</a> (CC BY 2.0 FR), escritas por voluntarios. Fonética adicional: ipa-dict. Pueden tener errores. La lectura «suena parecido a» es una aproximación.</div></footer>
+<footer><div class="w">Significados y pronunciación: <a href="https://www.wiktionary.org/">Wiktionary</a>, vía Langle (CC BY-SA 4.0, con partes escritas por IA). Frases: <a href="https://tatoeba.org/">Tatoeba</a> (CC BY 2.0 FR), escritas por voluntarios. Fonética adicional: ipa-dict. Voces grabadas: Kokoro (Apache 2.0) y Piper con LJ Speech (dominio público). Pueden tener errores. La lectura «suena parecido a» es una aproximación.</div></footer>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
@@ -87,23 +87,33 @@ const cache={},load=f=>cache[f]??=fetch('d/'+f+'.json').then(r=>{if(!r.ok)throw 
 const norm=s=>s.toLowerCase().replace(/[’`]/g,"'").replace(/[¡!¿?.,;:"]/g,'').replace(/\s+/g,' ').trim();
 const bare=s=>s.normalize('NFD').replace(/[\u0301\u0308]/g,'').normalize('NFC');
 let cur='',acc=get('acc','us'),saved=get('saved',[]),tts=null,n=0;
-/* voz: primero la del teléfono (gratis, sin límite); si no existe y la página está dentro de Claude, la de Claude */
+/* voz: 1) audio grabado de la app, 2) voz del teléfono, 3) voz de Claude (solo dentro de Claude), 4) palabra por palabra */
 window.claude?.use?.('tts').then(t=>tts=t).catch(()=>{});
 const S=window.speechSynthesis;S?.getVoices();
-const voice=()=>{const l=acc=='us'?'en-US':'en-GB',v=(S?.getVoices()||[]).filter(v=>/^en/i.test(v.lang)),m=v.filter(x=>x.lang.replace('_','-')==l);return m.find(x=>/natural|enhanced|google|samantha|daniel/i.test(x.name))||m[0]||v[0]};
-const mute=()=>{$('msg').textContent='No encontré una voz en inglés aquí. Abre la app en Chrome o Safari, o activa la voz en inglés en los ajustes de texto a voz del teléfono.'};
-const say=(t,slow,btn=$('play'))=>{const id=++n;$('msg').textContent='';document.querySelectorAll('.on2').forEach(b=>b.classList.remove('on2'));btn.classList.add('on2');
- const end=()=>btn.classList.remove('on2');
- const alt=()=>{if(id!=n)return;if(tts)tts.speak(t,{rate:slow?.7:1,language:'en'}).catch(e=>{if(id==n&&!/replac|stop|abort/.test(e?.code||''))mute()}).finally(end);else{end();mute()}};
- if(!S||!window.SpeechSynthesisUtterance)return alt();
- S.cancel();const u=new SpeechSynthesisUtterance(t),v=voice();u.lang=acc=='us'?'en-US':'en-GB';if(v)u.voice=v;u.rate=slow?.55:.95;
- let ok=0,done=0;u.onstart=()=>ok=1;u.onend=()=>{ok=1;end()};
- const fail=()=>{if(!ok&&!done&&id==n){done=1;S.cancel();alt()}};
- u.onerror=e=>{if(!/interrupted|canceled/.test(e.error))fail()};window._u=u;S.speak(u);setTimeout(fail,2500)};
+const voice=()=>{const l=acc=='us'?'en-US':'en-GB',v=(S?.getVoices()||[]).filter(v=>/^en/i.test(v.lang)),m=v.filter(x=>x.lang.replace('_','-')==l);return m.find(x=>/natural|enhanced|google|samantha|daniel/i.test(x.name))||m[0]||(acc=='us'?v[0]:null)};
+const au=new Audio();au.preload='auto';let free=0;
+const SIL='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+const hash=t=>{let n=0;for(const c of new TextEncoder().encode(t))n=(n*31+c)%200;return n};
+const clips={};
+const box=f=>clips[f]??=fetch(f+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{delete clips[f];return{}});
+/* h/ = voz más humana (palabras y frases comunes), v/ = el resto */
+const clip=async t=>{const k=hash(t),H=await box('h/index');for(const f of[Object.hasOwn(H,t)&&'h/'+k%40,'v/'+k])if(f){const o=await box(f);if(Object.hasOwn(o,t))return'data:audio/mpeg;base64,'+o[t]}return null};
+const rec=(src,slow,id)=>new Promise((ok,no)=>{if(id!=n)return ok();au.onended=ok;au.onerror=no;au.onpause=()=>id!=n&&ok();au.src=src;au.preservesPitch=au.webkitPreservesPitch=true;au.defaultPlaybackRate=au.playbackRate=slow?.65:1;au.play().catch(no)});
+const phone=(t,slow,id)=>new Promise((ok,no)=>{const v=voice();if(!S||!window.SpeechSynthesisUtterance||!v)return no();S.cancel();const u=new SpeechSynthesisUtterance(t);let on=0;u.voice=v;u.lang=v.lang;u.rate=slow?.55:.95;u.onstart=()=>on=1;u.onend=ok;u.onerror=e=>/interrupted|canceled/.test(e.error)?ok():no();window._u=u;S.speak(u);setTimeout(()=>{if(!on){no();if(id==n)S.cancel()}},2500)});
+const mute=()=>{$('msg').textContent='No tengo un audio grabado para esto y tu teléfono no tiene voz en inglés. Actívala en los ajustes de texto a voz.'};
+const say=async(t,slow,btn=$('play'))=>{const id=++n;$('msg').textContent='';document.querySelectorAll('.on2').forEach(b=>b.classList.remove('on2'));btn.classList.add('on2');
+ S?.cancel();au.pause();
+ if(!free){free=1;au.src=SIL;au.play().catch(()=>{free=0})}/* desbloquea el sonido dentro del toque */
+ const key=t.trim(),low=norm(t);
+ const ways=[async()=>{const c=await clip(key)||await clip(low);if(!c)throw 0;await rec(c,slow,id)},()=>phone(t,slow,id),async()=>{if(!tts)throw 0;try{await tts.speak(t,{rate:slow?.7:1,language:'en'})}catch(e){if(id==n)throw e}},async()=>{const c=(await Promise.all(low.split(' ').map(clip)));if(!c.length||c.some(x=>!x))throw 0;for(const x of c){if(id!=n)return;await rec(x,slow,id)}}];
+ if(acc=='uk'&&voice())ways.unshift(ways.splice(1,1)[0]);
+ let ok=0;for(const f of ways){if(id!=n)break;try{await f();ok=1;break}catch{}}
+ btn.classList.remove('on2');if(!ok&&id==n)mute()};
 /* lectura aproximada para hispanohablantes a partir del AFI */
 const like=p=>{let s=p.replace(/[\/\[\]().ˌː͡‿ˑ̩̯]/g,'').replace(/ɡ/g,'g');const M=[['tʃ','ch'],['dʒ','y'],['eɪ','ei'],['aɪ','ai'],['aʊ','au'],['ɔɪ','oi'],['oʊ','ou'],['əʊ','ou'],['ɔɹ','or'],['ɝ','er'],['ɚ','er'],['ɜ','e'],['θ','th'],['ð','d'],['ʃ','sh'],['ʒ','sh'],['ŋ','ng'],['ɹ','r'],['ɾ','r'],['ɫ','l'],['ɪ','i'],['ɛ','e'],['æ','a'],['ɑ','a'],['ɒ','o'],['ʌ','a'],['ə','a'],['ɔ','o'],['ʊ','u'],['j','i'],['w','u'],['h','j'],['z','s'],['ʔ','']];
  return s.split(' ').map(w=>{let o='',i=0,st=0,many=(w.match(/[aeiouɪɛæɑɒʌəɔʊɝɚɜ]+/g)||[]).length>1;while(i<w.length){if(w[i]=='ˈ'){st=many;i++;continue}const m=M.find(m=>w.startsWith(m[0],i)),src=m?m[0]:w[i];let r=m?m[1]:w[i];if(st&&/[aeiouɪɛæɑɒʌəɔʊɝɚɜ]/.test(src)){r=r.replace(/[aeiou]/,c=>'áéíóú'['aeiou'.indexOf(c)]);st=0}o+=r;i+=src.length}return o}).join(' ').replace(/ii/g,'i').replace(/uu/g,'u')};
-const find=async w=>/^[a-z]/.test(w)?Object.hasOwn(await load(w[0]),w)?(await load(w[0]))[w]:null:null;
+const find=async w=>{if(!/^[a-z]/.test(w))return null;const d=await load(w[0]);if(Object.hasOwn(d,w))return d[w];
+ if(w.includes(' '))return null;const F=await load('forms');if(!Object.hasOwn(F,w))return null;const[l,p]=F[w],b=(await load(l[0]))[l];return b&&[p,[['','Forma de «'+l+'»: '+(b[1][0]?.[1]||''),l]],b[2]]};
 const mark=(s,w,lem)=>{const st=[w,lem].filter(Boolean).map(x=>x.length>4&&!x.includes(' ')?x.replace(/(e|y)$/,'')+"[a-z']*":x+(x.includes(' ')?'':'(s|es)?')).map(x=>x.replace(/[-]/g,'\\-'));return esc(s).replace(new RegExp('\\b('+st.join('|')+')\\b','gi'),'<b>$1</b>')};
 const chips=(a,l)=>a.map(w=>`<button type="button" data-w="${esc(w)}"${l?'':' lang="en"'}>${esc(w)}</button>`).join('');
 const paint=()=>{const on=saved.some(x=>x.w==cur);$('save').classList.toggle('on',on);$('save').textContent=on?'Guardada':'Guardar';$('save').setAttribute('aria-pressed',on)};
@@ -114,7 +124,7 @@ const open=async(raw,quiet)=>{const w=norm(raw);if(!w)return;view(0);$('msg').te
   if(!e||viaEs){const E=await load('es'),k=bare(w);es=[k,k.replace(/s$/,''),k.replace(/es$/,'')].map(x=>Object.hasOwn(E,x)?E[x]:0).find(Boolean)||null;if(!e&&es){const o=w;await open(es[0],quiet);$('msg').innerHTML='«'+esc(o)+'» en inglés.'+(es.length>1?' También: '+es.slice(1).map(x=>`<button class="lk" style="color:inherit;min-height:32px" data-w="${esc(x)}">${esc(x)}</button>`).join(', '):'');return}}
   if(!e&&!w.includes(' ')){const a=(await load('words')).filter(x=>near(x,w)).slice(0,4);
    $('word').textContent=raw.trim();cur=w;$('ipa').textContent=$('like').textContent='';$('ml').innerHTML='<p>No está en el diccionario. Puedes escucharla igual.</p>'+(a.length?'<p class="t">Tal vez quisiste decir</p><div class="chips">'+chips(a)+'</div>':'');$('exs').hidden=true;put('last',w);paint();return}
-  cur=w;put('last',e?w:raw);$('word').textContent=e?w:raw.trim();$('exs').hidden=!e;
+  cur=w;put('last',e?w:raw);$('word').textContent=e?(w=='i'?'I':w):raw.trim();$('exs').hidden=!e;
   if(!e){const ps=w.split(' ').filter(x=>/^[a-z]/.test(x)),en=await Promise.all(ps.map(find));$('ipa').textContent=en.every(x=>x?.[0])?'/'+en.map(x=>x[0].replace(/\//g,'')).join(' ')+'/':'';$('like').textContent='';
    $('ml').innerHTML='<p>Es una frase: escúchala completa o toca cada palabra.</p><div class="chips" style="margin-top:12px">'+chips([...new Set(ps)])+'</div>'}
   else{const[p,g,x]=e,lem=g.find(y=>y[2])?.[2];$('ipa').textContent=p;$('like').textContent=p?'Suena parecido a «'+like(p)+'»':'';
