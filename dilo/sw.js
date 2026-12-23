@@ -1,5 +1,5 @@
 // Guarda la app completa en el teléfono para usarla sin internet.
-const V = 'dilo-2';
+const V = 'dilo-3';
 const CORE = ['./', 'manifest.json', 'lexend.woff2', 'icons/icon-192.png', 'd/words.json', 'd/es.json', 'd/forms.json'];
 const DATA = [...'abcdefghijklmnopqrstuvwxyz'].map(c => `d/${c}.json`);
 self.addEventListener('install', e => {
