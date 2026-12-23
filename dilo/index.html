@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Dilo en inglés</title>
+<meta name="claude:search" content="Aplicación para aprender palabras en inglés. Escribes una palabra en inglés o en español, oyes cómo suena, ves su significado y lees frases de ejemplo traducidas que también se pueden escuchar. Permite guardar palabras y repasarlas con tarjetas. Diseño naranja coral con morado oscuro. Diccionario inglés-español con pronunciación.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ff5a3c">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dilo">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-180.png">
+<style>
+@font-face{font-family:Lexend;src:url(lexend.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d0c24);--ink:light-dark(#2b1233,#fbeef0);--soft:light-dark(#6b5670,#c9b4cd);--line:light-dark(#eaddea,#432a4c);--field:light-dark(#fff1ec,#2f1738);--link:light-dark(#b8300f,#ff9b85);--top:#ff5a3c;--plum:#2b1233;--sun:#ffd23f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;min-height:44px;border-radius:14px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.w{max-width:760px;margin:auto;padding-inline:18px}h1,h2,p{margin:0}
+.ic{width:24px;height:24px;fill:currentColor;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--top);color:var(--plum);padding:18px 0 26px}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:16px}.bar img{width:40px;height:40px;border-radius:11px}
+.bar h1{font-size:22px;font-weight:700;flex:1}.bar button{background:var(--plum);color:#fff;padding:0 16px;font-weight:600}
+form{display:flex;background:#fff;border-radius:18px;padding:6px;color:var(--plum)}
+form input{flex:1;border:0;background:none;padding:0 12px;font-size:18px;height:48px;outline-offset:-2px;border-radius:12px;color:#2b1233}
+form input::placeholder{color:#7a667f}form button{background:var(--sun);color:var(--plum);font-weight:700;padding:0 18px}
+#sug{display:flex;gap:8px;overflow-x:auto;padding:12px 0 0;min-height:56px}
+#sug button{flex:none;background:#ffffff59;color:var(--plum);padding:0 14px;font-weight:500}
+#card{margin-top:14px}
+#word{font-size:clamp(38px,11vw,60px);font-weight:800;line-height:1.05;overflow-wrap:anywhere}
+#ipa{font:500 19px/1.4 system-ui,"Noto Sans",sans-serif;margin-top:6px}#like{font-size:17px;margin-top:2px}
+.say{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.say button{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;padding:0 18px;height:56px;background:var(--plum);color:#fff;border-radius:18px}
+#play{flex:2 1 130px;font-size:18px}#slow{flex:1 1 110px}#save{flex:1 1 120px;background:#ffffff59;color:var(--plum)}
+#save.on{background:var(--sun)}.on2{animation:p .7s infinite alternate}@keyframes p{to{opacity:.6}}
+#msg{margin-top:12px;font-weight:500}
+</style>
+<header><div class="w">
+<div class="bar"><img src="icons/icon-192.png" alt=""><h1>Dilo en inglés</h1><button id="mine" type="button">Mis palabras</button></div>
+<form id="f" autocomplete="off"><input id="q" type="text" aria-label="Palabra en inglés o español" placeholder="Escribe una palabra" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" maxlength="120"><button id="go">Buscar</button></form>
+<div id="sug" aria-label="Sugerencias"></div>
+<div id="card"><div id="word" lang="en">…</div><div id="ipa"></div><div id="like"></div>
+<div class="say"><button id="play" type="button"><svg class="ic" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9zM15 8.5v7a4 4 0 0 0 0-7zM15 3v2.2a7 7 0 0 1 0 13.6V21a9.2 9.2 0 0 0 0-18z"/></svg>Escuchar</button><button id="slow" type="button">Lento</button><button id="save" type="button" aria-pressed="false">Guardar</button></div>
+<p id="msg" role="status"></p></div>
+</div></header>
+<style>
+main{padding:24px 0 48px}section{margin-bottom:32px}h2{font-size:22px;font-weight:700;margin-bottom:10px}
+.m{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:18px}.m small{color:var(--soft);font-size:14px;width:92px;flex:none;padding-top:3px}
+.ex{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.ex>button,.row>button{width:46px;height:46px;flex:none;display:grid;place-items:center;background:var(--field);color:var(--link);border-radius:50%}
+.ex p{font-size:18px;line-height:1.4}.ex p+p{color:var(--soft);font-size:16px;margin-top:3px}
+.ex b{background:var(--sun);color:var(--plum);border-radius:5px;padding:0 3px;font-weight:600}
+.lk{background:none;color:var(--link);text-decoration:underline;padding:0;font-weight:600;text-align:start}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{background:var(--field);padding:0 16px;font-weight:500}
+.t{font-weight:600;margin:14px 0 8px}
+.seg{display:inline-flex;background:var(--field);border-radius:14px;padding:4px}.seg button{background:none;padding:0 16px}.seg [aria-pressed=true]{background:var(--plum);color:#fff}
+.row{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:8px 0}.row .g{flex:1}.row .g span{display:block;color:var(--soft);font-size:15px}.row .x{width:auto;border-radius:14px;padding:0 14px;font-size:15px}
+#rev{background:var(--plum);color:#fff;border-radius:24px;padding:24px;text-align:center}#rev .big{font-size:36px;font-weight:800;margin:10px 0;overflow-wrap:anywhere}
+#rev .say{justify-content:center}#rev .say button{background:var(--sun);color:var(--plum);flex:1 1 130px}#rev .say .alt{background:#ffffff26;color:#fff}
+.pri{background:var(--top);color:var(--plum);font-weight:700;padding:0 20px;height:50px}
+#af{display:grid;gap:6px;background:var(--field);color:var(--ink);padding:16px;margin:12px 0 18px}#af label{font-size:15px;font-weight:600}#af input{background:var(--bg);color:var(--ink);border:1px solid var(--line);margin-bottom:6px;width:100%}#af input::placeholder{color:var(--soft)}#af .pri{background:var(--top);color:var(--plum)}#as{min-height:24px;font-size:15px}
+footer{color:var(--soft);font-size:14px;border-top:1px solid var(--line);padding:18px 0 40px}footer a{color:var(--link)}
+</style>
+<main class="w">
+<div id="vw">
+<section id="means"><h2>Significado</h2><div id="ml"></div></section>
+<section id="exs"><h2>Frases de ejemplo</h2><div id="el"></div></section>
+<section><h2>Palabras para empezar</h2><div id="themes"></div></section>
+<section><h2>Acento</h2><div class="seg"><button id="us" type="button">Estados Unidos</button><button id="uk" type="button">Reino Unido</button></div></section>
+<section id="inst" hidden><h2>Ponla en tu pantalla de inicio</h2><p id="ih">En Android, abre el menú de Chrome y toca «Agregar a pantalla principal». En iPhone, toca Compartir en Safari y luego «Agregar a inicio».</p><p style="margin-top:12px"><button id="ib" class="pri" type="button" hidden>Instalar Dilo</button></p></section>
+</div>
+<div id="vm" hidden>
+<section><p><button id="back" class="lk" type="button">Volver a buscar</button></p><h2 style="margin-top:8px">Mis palabras</h2><form id="af" autocomplete="off"><label for="aw">Palabra o frase</label><input id="aw" type="text" maxlength="120" autocapitalize="none" spellcheck="false" placeholder="En inglés o español"><label for="am">Significado (opcional)</label><input id="am" type="text" maxlength="160" placeholder="Si lo dejas vacío, lo busco yo"><button class="pri">Guardar palabra</button><p id="as" role="status"></p></form>
+<p id="none">Todavía no hay palabras guardadas.</p><button id="start" class="pri" type="button">Repasar</button><div id="rev" hidden></div><div id="sl" style="margin-top:14px"></div></section>
+</div>
+</main>
+<footer><div class="w">Significados y pronunciación: <a href="https://www.wiktionary.org/">Wiktionary</a>, vía Langle (CC BY-SA 4.0, con partes escritas por IA). Frases: <a href="https://tatoeba.org/">Tatoeba</a> (CC BY 2.0 FR), escritas por voluntarios. Fonética adicional: ipa-dict. Pueden tener errores. La lectura «suena parecido a» es una aproximación.</div></footer>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('dilo.'+k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem('dilo.'+k,JSON.stringify(v))}catch{}};
+const POS={noun:'sustantivo',verb:'verbo',adjective:'adjetivo',adverb:'adverbio',pronoun:'pronombre',preposition:'preposición',conjunction:'conjunción',interjection:'interjección',phrase:'expresión',auxiliary:'auxiliar',contraction:'contracción',determiner:'determinante',article:'artículo',numeral:'número',number:'número',prefix:'prefijo',suffix:'sufijo'};
+const T={'Fantasía y misterio':['witch','castle','dragon','haunted','curse','ghost','spell','secret'],'Historia y civilizaciones':['ancient','empire','tomb','ruins','king','sword','discover','century'],'Espacio y naturaleza':['galaxy','planet','ocean','whale','rain forest','volcano','star','creature'],'Para contar algo':['actually','suddenly','at first','in the end','because','happen','look for','find out']};
+const spk=$('play').querySelector('svg').outerHTML;
+const cache={},load=f=>cache[f]??=fetch('d/'+f+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete cache[f];throw e});
+const norm=s=>s.toLowerCase().replace(/[’`]/g,"'").replace(/[¡!¿?.,;:"]/g,'').replace(/\s+/g,' ').trim();
+const bare=s=>s.normalize('NFD').replace(/[\u0301\u0308]/g,'').normalize('NFC');
+let cur='',acc=get('acc','us'),saved=get('saved',[]),tts=null,n=0;
+/* voz: primero la del teléfono (gratis, sin límite); si no existe y la página está dentro de Claude, la de Claude */
+window.claude?.use?.('tts').then(t=>tts=t).catch(()=>{});
+const S=window.speechSynthesis;S?.getVoices();
+const voice=()=>{const l=acc=='us'?'en-US':'en-GB',v=(S?.getVoices()||[]).filter(v=>/^en/i.test(v.lang)),m=v.filter(x=>x.lang.replace('_','-')==l);return m.find(x=>/natural|enhanced|google|samantha|daniel/i.test(x.name))||m[0]||v[0]};
+const mute=()=>{$('msg').textContent='No encontré una voz en inglés aquí. Abre la app en Chrome o Safari, o activa la voz en inglés en los ajustes de texto a voz del teléfono.'};
+const say=(t,slow,btn=$('play'))=>{const id=++n;$('msg').textContent='';document.querySelectorAll('.on2').forEach(b=>b.classList.remove('on2'));btn.classList.add('on2');
+ const end=()=>btn.classList.remove('on2');
+ const alt=()=>{if(id!=n)return;if(tts)tts.speak(t,{rate:slow?.7:1,language:'en'}).catch(e=>{if(id==n&&!/replac|stop|abort/.test(e?.code||''))mute()}).finally(end);else{end();mute()}};
+ if(!S||!window.SpeechSynthesisUtterance)return alt();
+ S.cancel();const u=new SpeechSynthesisUtterance(t),v=voice();u.lang=acc=='us'?'en-US':'en-GB';if(v)u.voice=v;u.rate=slow?.55:.95;
+ let ok=0,done=0;u.onstart=()=>ok=1;u.onend=()=>{ok=1;end()};
+ const fail=()=>{if(!ok&&!done&&id==n){done=1;S.cancel();alt()}};
+ u.onerror=e=>{if(!/interrupted|canceled/.test(e.error))fail()};window._u=u;S.speak(u);setTimeout(fail,2500)};
+/* lectura aproximada para hispanohablantes a partir del AFI */
+const like=p=>{let s=p.replace(/[\/\[\]().ˌː͡‿ˑ̩̯]/g,'').replace(/ɡ/g,'g');const M=[['tʃ','ch'],['dʒ','y'],['eɪ','ei'],['aɪ','ai'],['aʊ','au'],['ɔɪ','oi'],['oʊ','ou'],['əʊ','ou'],['ɔɹ','or'],['ɝ','er'],['ɚ','er'],['ɜ','e'],['θ','th'],['ð','d'],['ʃ','sh'],['ʒ','sh'],['ŋ','ng'],['ɹ','r'],['ɾ','r'],['ɫ','l'],['ɪ','i'],['ɛ','e'],['æ','a'],['ɑ','a'],['ɒ','o'],['ʌ','a'],['ə','a'],['ɔ','o'],['ʊ','u'],['j','i'],['w','u'],['h','j'],['z','s'],['ʔ','']];
+ return s.split(' ').map(w=>{let o='',i=0,st=0,many=(w.match(/[aeiouɪɛæɑɒʌəɔʊɝɚɜ]+/g)||[]).length>1;while(i<w.length){if(w[i]=='ˈ'){st=many;i++;continue}const m=M.find(m=>w.startsWith(m[0],i)),src=m?m[0]:w[i];let r=m?m[1]:w[i];if(st&&/[aeiouɪɛæɑɒʌəɔʊɝɚɜ]/.test(src)){r=r.replace(/[aeiou]/,c=>'áéíóú'['aeiou'.indexOf(c)]);st=0}o+=r;i+=src.length}return o}).join(' ').replace(/ii/g,'i').replace(/uu/g,'u')};
+const find=async w=>/^[a-z]/.test(w)?Object.hasOwn(await load(w[0]),w)?(await load(w[0]))[w]:null:null;
+const mark=(s,w,lem)=>{const st=[w,lem].filter(Boolean).map(x=>x.length>4&&!x.includes(' ')?x.replace(/(e|y)$/,'')+"[a-z']*":x+(x.includes(' ')?'':'(s|es)?')).map(x=>x.replace(/[-]/g,'\\-'));return esc(s).replace(new RegExp('\\b('+st.join('|')+')\\b','gi'),'<b>$1</b>')};
+const chips=(a,l)=>a.map(w=>`<button type="button" data-w="${esc(w)}"${l?'':' lang="en"'}>${esc(w)}</button>`).join('');
+const paint=()=>{const on=saved.some(x=>x.w==cur);$('save').classList.toggle('on',on);$('save').textContent=on?'Guardada':'Guardar';$('save').setAttribute('aria-pressed',on)};
+const open=async(raw,quiet)=>{const w=norm(raw);if(!w)return;view(0);$('msg').textContent='';
+ try{
+  let e=await find(w),es=null;
+  const viaEs=/[áéíóúñü]/.test(w);
+  if(!e||viaEs){const E=await load('es'),k=bare(w);es=[k,k.replace(/s$/,''),k.replace(/es$/,'')].map(x=>Object.hasOwn(E,x)?E[x]:0).find(Boolean)||null;if(!e&&es){const o=w;await open(es[0],quiet);$('msg').innerHTML='«'+esc(o)+'» en inglés.'+(es.length>1?' También: '+es.slice(1).map(x=>`<button class="lk" style="color:inherit;min-height:32px" data-w="${esc(x)}">${esc(x)}</button>`).join(', '):'');return}}
+  if(!e&&!w.includes(' ')){const a=(await load('words')).filter(x=>near(x,w)).slice(0,4);
+   $('word').textContent=raw.trim();cur=w;$('ipa').textContent=$('like').textContent='';$('ml').innerHTML='<p>No está en el diccionario. Puedes escucharla igual.</p>'+(a.length?'<p class="t">Tal vez quisiste decir</p><div class="chips">'+chips(a)+'</div>':'');$('exs').hidden=true;put('last',w);paint();return}
+  cur=w;put('last',e?w:raw);$('word').textContent=e?w:raw.trim();$('exs').hidden=!e;
+  if(!e){const ps=w.split(' ').filter(x=>/^[a-z]/.test(x)),en=await Promise.all(ps.map(find));$('ipa').textContent=en.every(x=>x?.[0])?'/'+en.map(x=>x[0].replace(/\//g,'')).join(' ')+'/':'';$('like').textContent='';
+   $('ml').innerHTML='<p>Es una frase: escúchala completa o toca cada palabra.</p><div class="chips" style="margin-top:12px">'+chips([...new Set(ps)])+'</div>'}
+  else{const[p,g,x]=e,lem=g.find(y=>y[2])?.[2];$('ipa').textContent=p;$('like').textContent=p?'Suena parecido a «'+like(p)+'»':'';
+   $('ml').innerHTML=g.map(y=>`<div class="m"><small>${POS[y[0]]||''}</small><span>${esc(y[1])}${y[2]?` <button class="lk" data-w="${esc(y[2])}">Ver «${esc(y[2])}»</button>`:''}</span></div>`).join('');
+   $('el').innerHTML=x.length?x.map(y=>`<div class="ex"><button type="button" data-s="${esc(y[0])}" aria-label="Escuchar frase">${spk}</button><div><p lang="en">${mark(y[0],w,lem)}</p>${y[1]?`<p>${esc(y[1])}</p>`:''}</div></div>`).join(''):'<p>No tengo frases para esta palabra todavía.</p>'}
+  paint();if(!quiet)say($('word').textContent)
+ }catch(err){$('msg').textContent='No pude cargar el diccionario. Revisa la conexión y vuelve a buscar.'}};
+const near=(a,b)=>{if(Math.abs(a.length-b.length)>1||a[0]!=b[0]||a==b)return 0;let i=0;while(i<a.length&&a[i]==b[i])i++;const x=a.slice(i),y=b.slice(i);return x.slice(1)==y||x==y.slice(1)||x.slice(1)==y.slice(1)||x[0]==y[1]&&x[1]==y[0]&&x.slice(2)==y.slice(2)};
+const sug=async()=>{const v=norm($('q').value);if(!v){$('sug').innerHTML=chips(T['Fantasía y misterio'].slice(0,5));return}try{const W=await load('words');if(norm($('q').value)!=v)return;$('sug').innerHTML=chips(W.filter(x=>x.startsWith(v)).slice(0,8))}catch{}};
+const list=()=>{$('none').hidden=!!saved.length;$('start').hidden=!saved.length||!$('rev').hidden;$('sl').innerHTML=saved.map(x=>`<div class="row"><button type="button" data-s="${esc(x.w)}" aria-label="Escuchar">${spk}</button><div class="g"><button class="lk" data-w="${esc(x.w)}" lang="en">${esc(x.w)}</button><span>${esc(x.m)}</span></div><button class="x" type="button" data-del="${esc(x.w)}">Quitar</button></div>`).join('')};
+const view=m=>{$('vm').hidden=!m;$('vw').hidden=!!m;$('card').hidden=!!m;if(m){$('rev').hidden=true;list();$('msg').textContent=''}};
+let deck=[];
+const step=show=>{const c=deck[0],r=$('rev');r.hidden=false;$('start').hidden=true;
+ r.innerHTML=!c?'<p class="big">Repaso terminado</p><div class="say"><button type="button" data-r="end">Listo</button></div>':show?`<p class="big" lang="en">${esc(c.w)}</p><p>${esc(c.m)}</p><div class="say"><button type="button" class="alt" data-r="no">Otra vez</button><button type="button" data-r="ok">La sabía</button></div>`:`<p>Quedan ${deck.length}. Escucha y di qué significa.</p><p class="big">?</p><div class="say"><button type="button" class="alt" data-r="hear">Escuchar</button><button type="button" data-r="show">Ver respuesta</button></div>`;
+ if(c&&!show)say(c.w,0,r)};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.w){$('q').value='';sug();open(d.w);scrollTo({top:0})}
+ else if(d.s)say(d.s,0,b);
+ else if(d.del){saved=saved.filter(x=>x.w!=d.del);put('saved',saved);list();paint()}
+ else if(d.r=='hear')say(deck[0].w,0,b);else if(d.r=='show')step(1);
+ else if(d.r=='ok'){deck.shift();step()}else if(d.r=='no'){deck.push(deck.shift());step()}else if(d.r=='end'){$('rev').hidden=true;list()}});
+$('f').onsubmit=e=>{e.preventDefault();$('q').blur();open($('q').value)};
+$('q').oninput=sug;$('play').onclick=()=>say($('word').textContent);$('slow').onclick=()=>say($('word').textContent,1,$('slow'));
+$('save').onclick=async()=>{if(saved.some(x=>x.w==cur))saved=saved.filter(x=>x.w!=cur);else{const w=cur,e=await find(w);saved.unshift({w,m:e?.[1][0]?.[1]||''});navigator.storage?.persist?.()}put('saved',saved);paint()};
+$('af').onsubmit=async e=>{e.preventDefault();let w=norm($('aw').value),m=$('am').value.trim();if(!w)return;
+ try{const x=await find(w);if(x)m=m||x[1][0]?.[1]||'';else{const E=await load('es'),k=bare(w);if(Object.hasOwn(E,k)){m=m||w;w=E[k][0]}}}catch{}
+ const old=saved.find(x=>x.w==w);if(old){if(m)old.m=m}else saved.unshift({w,m});put('saved',saved);navigator.storage?.persist?.();$('aw').value=$('am').value='';$('as').textContent=(old?'Ya la tenías, quedó actualizada: ':'Guardada: ')+w;list();paint()};
+$('mine').onclick=()=>view(1);$('back').onclick=()=>view(0);
+$('start').onclick=()=>{deck=[...saved].sort(()=>Math.random()-.5);step()};
+const seg=()=>{$('us').setAttribute('aria-pressed',acc=='us');$('uk').setAttribute('aria-pressed',acc=='uk')};
+for(const a of['us','uk'])$(a).onclick=()=>{acc=a;put('acc',a);seg();say($('word').textContent)};
+$('themes').innerHTML=Object.entries(T).map(([k,a])=>`<p class="t">${k}</p><div class="chips">${chips(a)}</div>`).join('');
+seg();sug();open(get('last','witch'),1);
+/* instalación y uso sin conexión (solo fuera de Claude) */
+if(!window.claude&&'serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});
+ const app=matchMedia('(display-mode:standalone)').matches||navigator.standalone;$('inst').hidden=app;let ev;
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;$('ib').hidden=false});addEventListener('appinstalled',()=>$('inst').hidden=true);
+ $('ib').onclick=()=>ev?.prompt()}
+}
+</script></body></html>
