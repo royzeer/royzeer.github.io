@@ -4,7 +4,7 @@ App web para avanzar en inglés pensando en inglés: gramática de B1 a C1 con d
 
 Hecha por Roycer Cervantes.
 
-- `content.js` y `content2.js`: lecciones, frases, conversaciones y shadowing
+- `content.js`, `content2.js` y `content3.js`: lecciones, frases, conversaciones y shadowing
 - `app.js` y `app.css`: la aplicación
 - `a/`: voces de las lecciones; `d/`, `h/`, `v/`: diccionario y sus voces
 
@@ -13,5 +13,6 @@ Hecha por Roycer Cervantes.
 - Significados y pronunciación: Wiktionary, vía los paquetes `@langle/en` y `@langle/en-es` (CC BY-SA 4.0). Se seleccionaron y reorganizaron las entradas; los archivos de `d/` derivados de ellos se comparten con la misma licencia.
 - Frases de ejemplo: Tatoeba (CC BY 2.0 FR), https://tatoeba.org
 - Fonética adicional: ipa-dict (MIT)
-- Voces: Kokoro (Apache 2.0) y Piper con LJ Speech (dominio público)
+- Voz principal: Pocket TTS de Kyutai (CC BY 4.0), a partir de una grabación del corpus VCTK (CC BY 4.0)
+- Voz de las palabras menos comunes del diccionario: Kokoro (Apache 2.0) y Piper con LJ Speech (dominio público)
 - Tipografía: Lexend (SIL Open Font License 1.1)
