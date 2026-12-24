@@ -1,10 +1,10 @@
 # Dilo
 
-App web para avanzar en inglés pensando en inglés: gramática con dibujos de tiempo, frases por situación y conversaciones para escuchar y repetir. Todo está en inglés y la traducción solo aparece si tocas "Translate". Cada palabra se puede tocar para oírla. Repasa lo aprendido a los 1, 3, 7, 14 y 30 días. Gratis, sin cuentas, sin anuncios, instalable y con uso sin conexión.
+App web para avanzar en inglés pensando en inglés: gramática de B1 a C1 con dibujos, frases completas de uso diario, conversaciones y sesiones de shadowing. Todo está en inglés y la traducción solo aparece si tocas "Translate". Cada palabra se puede tocar para oírla. Repasa lo aprendido a los 1, 3, 7, 14 y 30 días. El avance se guarda en el teléfono. Gratis, sin cuentas, sin anuncios, instalable y con uso sin conexión.
 
 Hecha por Roycer Cervantes.
 
-- `content.js`: lecciones, frases y conversaciones
+- `content.js` y `content2.js`: lecciones, frases, conversaciones y shadowing
 - `app.js` y `app.css`: la aplicación
 - `a/`: voces de las lecciones; `d/`, `h/`, `v/`: diccionario y sus voces
 
