@@ -1,0 +1,24 @@
+name: Dilo, recopilar videos
+on:
+  schedule:
+    - cron: '17 9 * * 1,4' # lunes y jueves, 4:17 a. m. en Colombia
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: dilo-videos
+jobs:
+  recopilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: node dilo/recopilar/recopilar.mjs
+      - name: Guardar los videos nuevos
+        run: |
+          git add dilo/videos.json
+          git diff --cached --quiet && exit 0
+          git config user.name Royzeer
+          git config user.email stebanc1703@gmail.com
+          git commit -m "Dilo: videos nuevos para shadowing"
+          git pull --rebase
+          git push

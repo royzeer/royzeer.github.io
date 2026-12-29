@@ -55,7 +55,7 @@ const mood=(m,ms)=>{eyes.className=m||'';clearTimeout(mood.t);if(ms)mood.t=setTi
 const look=(x,y)=>{eyes.style.setProperty('--x',x+'px');eyes.style.setProperty('--y',y+'px')};
 const teeth=(a,cur)=>{$('teeth').innerHTML=a.map((x,i)=>`<span class="${x.c||''} ${i==cur?'now':''}">${x.t||''}</span>`).join('')};
 const week=fresh=>{const n=(new Date().getDay()+6)%7;teeth([...'MTWTFSS'].map((t,i)=>({t,c:P.days[day(i-n)]?'on'+(fresh&&i==n?' new':''):''})),n);$('teeth').setAttribute('aria-label','Days you practiced this week');$('teeth').setAttribute('role','img')};
-const show=(f,s,lesson)=>{hush();mood();look(0,8);face.innerHTML=f;sheet.innerHTML=s;document.body.classList.toggle('lesson',!!lesson)};
+const show=(f,s,lesson)=>{if(yt)vstop();hush();mood();look(0,8);face.innerHTML=f;sheet.innerHTML=s;document.body.classList.toggle('lesson',!!lesson)};
 
 /* ---------- dibujos de tiempo ---------- */
 const draw=k=>{const ax='<path d="M14 84H306M298 78l8 6-8 6" stroke="var(--soft)"/><path d="M160 74v20" stroke="var(--soft)"/><text x="56" y="112">Before</text><text x="160" y="112">Now</text><text x="264" y="112">Later</text>';
@@ -118,7 +118,7 @@ const lists={
  words(){show(`<h1>Learn whole sentences, not words</h1><p>Take the sentence as it is. Then make it yours.</p>`,`<form class="find" id="f"><input id="q" type="text" aria-label="Look up a word" placeholder="Look up a word" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="search" maxlength="60"><button>Look up</button></form><p id="fm" class="note" role="status"></p><div id="sug" class="chips"></div>
  ${byLv(D.decks,P.w,u=>two(u.c[0][2])[0])}<h2>Your saved words</h2>${saved.length?`<ul class="rows">${saved.map(x=>`<li class="r"><button class="pl" type="button" data-say="${esc(x.w)}" aria-label="Listen">${I.play}</button><span class="g"><button class="lk" type="button" data-w="${esc(x.w)}">${esc(x.w)}</button></span></li>`).join('')}</ul>`:'<p class="note">Tap a word anywhere in Dilo, then Save. It will come back in your practice, inside a sentence.</p>'}`);week()},
  listen(){show(`<h1>Real talk, at your speed</h1><p>Listen first without the text. Then read it. Then say it.</p>`,byLv(D.listen,P.l,u=>u.who.join(' and ')));week()},
- shadow(){show(`<h1>Be the echo</h1><p>Speak at the same time as the voice, half a second behind. Your mouth learns what your eyes can't.</p>${tr('Habla al mismo tiempo que la voz, medio segundo detrás. Tu boca aprende lo que tus ojos no pueden.')}`,byLv(D.shadow,P.s,u=>two(u.l[0])[0]));week()}};
+ shadow(){show(`<h1>Be the echo</h1><p>Speak at the same time as the voice, half a second behind. Your mouth learns what your eyes can't.</p>${tr('Habla al mismo tiempo que la voz, medio segundo detrás. Tu boca aprende lo que tus ojos no pueden.')}`,`<ul class="rows" style="margin-bottom:26px">${row('#videos','Real scenes from the internet','Movies, series and interviews')}</ul>`+byLv(D.shadow,P.s,u=>two(u.l[0])[0]));week()}};
 const unit=u=>{const[us,ues]=two(u.use),[wy,wes]=two(u.trap[2]);show(`<h1>${esc(u.t)}</h1><p>${words(us)}</p>${tr(ues)}`,`<div class="pic">${draw(u.draw)}<p>${esc(u.cap)}</p></div><h2>How to build it</h2><p class="pat">${u.pat.map(x=>`<span>${esc(x)}</span>`).join('')}</p><h2>Hear it</h2>${u.ex.map(x=>line(x)).join('')}<h2>Watch out</h2><div class="trap"><p class="bad">${I.no}<span>${esc(u.trap[0])}</span></p><p>${I.ok}<span>${words(u.trap[1])}</span></p><p class="why" style="font-size:16px"><span>${words(wy)}</span></p>${tr(wes)}</div><button class="go big" type="button" data-go="${u.id}">Practice</button>`);week();$('back').hidden=false};
 const deck=u=>{show(`<h1>${esc(u.t)}</h1><p>Eight sentences. Learn four, use four, then again.</p><div class="btns"><button class="go" type="button" data-go="${u.id}">${P.w[u.id]?'Practice again':'Start'}</button></div>`,`<h2>The sentences</h2>${u.c.map(c=>line(c[2])).join('')}`);week()};
 /* reproduce todas las frases seguidas; f recibe el número de la frase */
@@ -179,6 +179,78 @@ const start=k=>{const g=D.grammar.find(x=>x.id==k),w=D.decks.find(x=>x.id==k),l=
  if(s)run([...s.l.map(t=>({k:'sd',t})),{k:'full',l:s.l}],()=>{P.s[k]=1;did('s');end('That was real speaking',`You said ${s.l.length} sentences in a row. Do the same one again tomorrow and go faster.`,k)},'#'+k,k)};
 const review=()=>{const q=mix(due()).slice(0,15);if(!q.length){show(`<h1>Nothing to review yet</h1><p>Sentences come back after 1, 3, 7, 14 and 30 days.</p><div class="btns"><a class="go" href="#words">Learn new sentences</a></div>`,'<p class="note">Finish a lesson today and it will be here tomorrow.</p>');week();return}run(q.map(key=>({k:'rev',key})),r=>{did('r');end('Memory check finished',`You remembered ${r.first} of ${r.n}.`)},'#today')};
 
+/* ---------- videos reales (YouTube) ---------- */
+const CAT={Movies:'Movies',Series:'Series',Interviews:'Interviews',Talks:'Talks',Mine:'My videos'},SPD=['Slow','Normal speed','Fast'];
+P.v??={};let mine=get('myv',[]),bad=get('nov',[]),web=null,vf='All',vq='',vn=12,yt=null,vt=0;
+const RAW='https://raw.githubusercontent.com/royzeer/royzeer.github.io/main/dilo/videos.json';
+const grab=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(a=>{if(!Array.isArray(a))throw 0;return a.filter(v=>/^[\w-]{11}$/.test(v.id))});
+const fresh=()=>web?Promise.resolve(web):grab(RAW).catch(()=>grab('videos.json')).then(a=>web=a,()=>[]);
+/* mezcla que cambia cada día, para no ver siempre los mismos */
+const seed=s=>{let n=7;for(const c of s+day())n=(n*31+c.charCodeAt())>>>0;return n};
+const clean=t=>t.replace(/\s*[|-]\s*(Movieclips|HBO Max|HBO|Max|Netflix|Hulu|FX|TBS|TED|TED-Ed|SNL|MIRAMAX|Peacock)\s*$/i,'').replace(/\s*\(?\d+\/\d+\)?/,'').replace(/\s*(Movie CLIP|\(HD\)|\bHD$|\b4K\b)/gi,'').replace(/\s+/g,' ').trim();
+const vids=()=>{const ok=v=>!bad.includes(v.id),W=(web||[]).filter(v=>ok(v)&&!mine.some(m=>m.id==v.id)),last=W.reduce((m,v)=>v.a>m?v.a:m,'');
+ const A=D.clips.filter(ok).sort((x,y)=>seed(x.id)-seed(y.id)),B=W.map(v=>({...v,t:clean(v.t),isNew:v.a==last&&last>=day(-6)})).sort((x,y)=>y.isNew-x.isNew||seed(x.id)-seed(y.id)),M=[];for(let i=0;i<Math.max(A.length,B.length);i++)M.push(...A.slice(i,i+1),...B.slice(i,i+1));return[...mine.map(v=>({...v,c:'Mine'})),...M.filter(v=>!v.x),...M.filter(v=>v.x)]};
+const vid=id=>vids().find(v=>v.id==id)||(web||[]).find(v=>v.id==id);
+const mmss=n=>(n/60|0)+':'+String(Math.round(n%60)).padStart(2,'0');
+const vsub=v=>P.v[v.id]?'Done':v.s?'Cut line by line, '+SPD[v.sp].toLowerCase():v.c=='Mine'?'Added by you':[v.isNew&&'New',v.f,v.d&&mmss(v.d)].filter(Boolean).join(', ');
+const vlist=()=>{const q=norm(vq),L=vids().filter(v=>(vf=='All'||v.c==vf)&&(!q||q.split(' ').every(w=>norm(v.t+' '+(v.f||'')).includes(w)))),b=$('vl');if(!b)return;
+ b.innerHTML=L.length?`<ul class="vids">${L.slice(0,vn).map(v=>`<li><a href="#v:${v.id}"><img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"><strong>${esc(v.t)}</strong><small>${esc(vsub(v))}</small></a></li>`).join('')}</ul>${L.length>vn?'<button class="alt big" type="button" id="vm">Show more</button>':''}`:`<p class="note">${vf=='Mine'&&!q?'You have no videos here yet. Paste a YouTube link below.':'Nothing found. Try another word.'}</p>`;
+ if($('vm'))$('vm').onclick=()=>{vn+=12;vlist()}};
+const ytid=s=>(s.trim().match(/(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live)\/)([\w-]{11})(?![\w-])/)||s.trim().match(/^([\w-]{11})$/)||[])[1];
+lists.videos=()=>{show(`<h1>Speak with real people</h1><p>Scenes from movies, series and interviews. Copy the voice, the speed and the feeling.</p>${tr('Escenas de películas, series y entrevistas. Copia la voz, la velocidad y la emoción.')}<div class="btns"><button class="go" type="button" id="vr">Surprise me</button></div>`,
+ `<form class="find" id="vs"><input id="vq" type="search" aria-label="Search the videos" placeholder="Search a movie or series" value="${esc(vq)}" autocomplete="off" enterkeyhint="search" maxlength="60"></form><div class="chips" id="vc">${['All',...Object.keys(CAT)].map(k=>`<button type="button" data-c="${k}" aria-pressed="${k==vf}">${k=='All'?'All':CAT[k]}</button>`).join('')}</div><div id="vl"></div>
+ <h2>Add your own video</h2><p>Copy the link of any YouTube video in English and paste it here.</p>${tr('Copia el enlace de cualquier video de YouTube en inglés y pégalo aquí.')}<form class="find" id="va" style="margin-top:12px"><input id="vu" type="text" inputmode="url" aria-label="YouTube link" placeholder="YouTube link" autocapitalize="none" autocorrect="off" autocomplete="off"><button>Add</button></form><p id="ve" class="note" role="status"></p><p class="note">Dilo looks for new scenes on official YouTube channels every Monday and Thursday. You need internet to watch them.</p>`);week();vlist();
+ fresh().then(()=>$('vl')&&vlist());
+ $('vc').onclick=e=>{const b=e.target.closest('button');if(!b)return;vf=b.dataset.c;vn=12;$('vc').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));vlist()};
+ $('vq').oninput=()=>{vq=$('vq').value;vn=12;vlist()};$('vs').onsubmit=e=>{e.preventDefault();$('vq').blur()};
+ $('vr').onclick=()=>another();
+ $('va').onsubmit=e=>{e.preventDefault();const i=ytid($('vu').value);if(!i){$('ve').textContent='That is not a YouTube video link. Copy it again from the Share button.';return}bad=bad.filter(x=>x!=i);put('nov',bad);if(!mine.some(m=>m.id==i)){mine.unshift({id:i,t:'My video'});put('myv',mine)}location.hash='#v:'+i}};
+let auto=0;const another=()=>{auto=1;const L=vids().filter(v=>!v.x&&!P.v[v.id]&&'#v:'+v.id!=location.hash&&(vf=='All'||v.c==vf)),A=L.length?L:vids();location.hash='#v:'+A[Math.random()*A.length|0].id};
+let api=null;const ytapi=()=>api??=new Promise((ok,no)=>{if(window.YT?.Player)return ok();const fail=()=>{api=null;no()};window.onYouTubeIframeAPIReady=ok;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=fail;document.head.append(s);setTimeout(()=>window.YT?.Player||fail(),12000)});
+const vstop=()=>{clearInterval(vt);vt=0;try{yt?.destroy()}catch{}yt=null;document.body.classList.remove('video')};
+const watch=async id=>{const lucky=auto;auto=0;const h=location.hash;if(!vid(id))await fresh();if(location.hash!=h)return;const v=vid(id)||{id,t:'Video',c:'Mine'};
+ const cut=v.s?Array.from({length:v.s.length/2},(_,i)=>[v.s[i*2]/10,v.s[i*2+1]/10]):null;
+ let i=0,seg=cut?[...cut[0]]:[0,6],len=6,mode='together',rate=1,all=0,ready=0,live=0,skip=0,gap=0,tries=0;
+ show(`<div class="scr"><div id="yt"></div></div><h1 class="vt">${esc(v.t)}</h1>`,
+ `<p id="vp" class="vp" role="status">Loading the video</p><div class="vb"><button class="alt" type="button" id="b0" aria-label="Previous line"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="go" type="button" id="b1" disabled>Play</button><button class="alt" type="button" id="b2" aria-label="Next line">${I.next}</button></div>
+ <div class="tri" id="md" role="group" aria-label="How to practice">${[['listen','Just listen'],['together','Together'],['turn','My turn']].map(([k,n])=>`<button class="alt" type="button" data-k="${k}" aria-pressed="${k==mode}">${n}</button>`).join('')}</div><p id="mh" class="note"></p>
+ <div class="tri" id="vz" role="group" aria-label="Speed">${[[.5,'Very slow'],[.75,'Slow'],[1,'Normal']].map(([k,n])=>`<button class="alt" type="button" data-k="${k}" aria-pressed="${k==1}">${n}</button>`).join('')}</div>
+ <button class="alt big" type="button" id="va2">${cut?'Play the whole scene':'Play from here without stopping'}</button>
+ ${cut?'':`<h2>How long is each piece?</h2><div class="tri" id="vl2" role="group" aria-label="Length">${[4,6,10].map(k=>`<button class="alt" type="button" data-k="${k}" aria-pressed="${k==6}">${k} seconds</button>`).join('')}</div>`}
+ <h2>Does it cut a word?</h2><div class="cut"><span>Start</span><button class="alt" type="button" data-e="0" data-n="-.4">Earlier</button><button class="alt" type="button" data-e="0" data-n=".4">Later</button><span>End</span><button class="alt" type="button" data-e="1" data-n="-.4">Earlier</button><button class="alt" type="button" data-e="1" data-n=".4">Later</button></div>
+ ${v.n?`<h2>What to copy</h2><p style="font-size:18px">${words(v.n)}</p>`:''}${v.y?`<h2>Make it yours</h2>${line(v.y)}`:''}
+ <button class="go big" type="button" id="vd">I practiced this one</button>
+ <p class="note" style="margin-top:22px">The text on the screen comes from YouTube. If you don't see it, tap the video and then CC. ${v.c=='Mine'?'<button class="lk" type="button" id="rm">Remove this video</button>':''}</p>`,1);
+ document.body.classList.add('video');$('back').hidden=false;
+ const MH={listen:'Hear one line and stop.',together:'The line repeats. Speak at the same time as the voice.',turn:'The line plays, then it waits for you to say it alone.'};
+ const st=t=>{const p=$('vp');if(p&&p.textContent!=t)p.textContent=t};
+ const paint=()=>{if(!$('b1'))return;$('mh').textContent=MH[mode];const n=cut?.length,k=cut?Math.round(i/(n-1||1)*9):-1;teeth(Array.from({length:10},(_,x)=>({c:cut&&x<=k&&i?'on':''})),k);$('b1').textContent=live?'Pause':'Play';$('b0').disabled=cut?!i:seg[0]<=0;$('b2').disabled=!!cut&&i==n-1;if(ready)st(gap?'Your turn. Say it now':all?'The whole scene. Keep up with them':cut?`Line ${i+1} of ${n}`:`From ${mmss(seg[0])} to ${mmss(seg[1])}`)};
+ const stop=()=>{live=0;all=0;gap=0;try{yt?.pauseVideo()}catch{}paint()};
+ const from=(t)=>{if(!ready)return;hush();live=1;gap=0;skip=performance.now()+700;tries=performance.now();yt.setPlaybackRate(rate);yt.seekTo(Math.max(0,t),true);yt.playVideo();paint()};
+ const go=()=>{all=0;from(seg[0])};
+ const move=n=>{all=0;if(cut){i=Math.max(0,Math.min(cut.length-1,i+n));seg=[...cut[i]]}else{const a=n>0?seg[1]:Math.max(0,seg[0]-len),e=yt?.getDuration?.()||1e9;if(a>=e-1)return stop();seg=[a,a+len]}go()};
+ paint();st('Loading the video');
+ $('b1').onclick=()=>live?stop():go();$('b0').onclick=()=>move(-1);$('b2').onclick=()=>move(1);
+ const press=(b,f)=>b&&(b.onclick=e=>{const t=e.target.closest('button');if(!t)return;b.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==t));f(t.dataset.k)});
+ press($('md'),k=>{mode=k;if(live)go();else paint()});press($('vz'),k=>{rate=+k;if(ready)yt.setPlaybackRate(rate)});press($('vl2'),k=>{len=+k;seg[1]=seg[0]+len;if(live)go();else paint()});
+ $('va2').onclick=()=>{if(!ready)return;all=1;from(seg[0])};
+ sheet.querySelector('.cut').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.e,x=seg[k]+ +b.dataset.n;if(k?x-seg[0]<.8:x<0||seg[1]-x<.8)return;seg[k]=x;if(cut)cut[i]=[...seg];go()};
+ $('vd').onclick=()=>{stop();P.v[id]=1;did('s');vstop();show('<h1>Nice work</h1><p>Do the same scene again tomorrow. It gets easier every time.</p>','<button class="go big" type="button" id="vo">Another scene</button><p style="margin-top:14px"><a class="lk" href="#videos">All the videos</a></p>');week(1);$('back').hidden=false;mood('happy',2500);$('vo').onclick=another};
+ if($('rm'))$('rm').onclick=()=>{mine=mine.filter(m=>m.id!=id);put('myv',mine);location.hash='#videos'};
+ const broke=(t,hide)=>{stop();ready=0;if(hide&&!bad.includes(id)){bad.push(id);put('nov',bad)}if(!$('vp'))return;if(hide&&lucky)return another();$('vp').innerHTML=`${esc(t)} <a class="lk" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">Open it on YouTube</a> or <button class="lk" type="button" id="vo">try another scene</button>`;$('b1').disabled=true;$('vo').onclick=another};
+ try{await ytapi()}catch{if(location.hash==h&&$('vp'))broke('The video could not load. Check your internet.');return}
+ if(location.hash!=h||!$('yt'))return;
+ yt=new YT.Player('yt',{videoId:id,width:'100%',height:'100%',playerVars:{playsinline:1,rel:0,cc_load_policy:1,cc_lang_pref:'en',hl:'en',start:Math.floor(seg[0]),origin:location.origin},events:{
+  onReady(){if(location.hash!=h||!$('b1'))return;ready=1;$('b1').disabled=false;const t=yt.getVideoData?.().title;if(v.c=='Mine'&&t){const m=mine.find(m=>m.id==id);if(m&&m.t!=t){m.t=t;put('myv',mine)}face.querySelector('.vt').textContent=t}paint()},
+  onError(e){[100,101,150].includes(e.data)?broke('This video can\u2019t be played here or in your country.',v.c!='Mine'):broke('The video could not play.')},
+  onStateChange(e){if(!$('b1')||!ready)return;if(e.data==1&&!live){/* tocó el video directamente */live=1;all=1;skip=performance.now()+300;paint()}else if(e.data==2&&live&&!gap&&performance.now()>skip){live=0;all=0;paint()}else if(e.data==0){live=0;all=0;paint()}}}});
+ vt=setInterval(()=>{if(!$('b1')){return vstop()}if(!live||!ready)return;const now=performance.now();
+  if(gap){if(now>=gap)go();return}
+  if(yt.getPlayerState()!=1){if(yt.getPlayerState()!=3&&now-tries>2500)st('Tap the video once to start it');return}
+  if(now<skip)return;const t=yt.getCurrentTime();
+  if(all){if(cut){if(t>=cut[cut.length-1][1])return stop();const k=cut.findIndex(c=>t<c[1]);if(k>=0&&k!=i){i=k;seg=[...cut[i]];paint()}}else if(t>=seg[1]){seg=[t,t+len];paint()}return}
+  if(t>=seg[1]){if(mode=='listen')stop();else if(mode=='turn'){gap=now+Math.max(1800,(seg[1]-seg[0])*1300/rate);yt.pauseVideo();paint()}else go()}},60)};
+
 /* ---------- diccionario ---------- */
 const load=f=>box('d/'+f);
 const norm=s=>s.toLowerCase().replace(/[’`]/g,"'").replace(/[¡!¿?.,;:"]/g,'').replace(/\s+/g,' ').trim();
@@ -193,11 +265,11 @@ const lookup=async raw=>{const w=norm(raw);if(!w)return;let e=await find(w);if(!
 $('wd').addEventListener('close',()=>{hush();if(location.hash=='#words')lists.words()});
 
 /* ---------- navegación y eventos ---------- */
-const route=()=>{R=null;sheet.onclick=null;if($('wd').open)$('wd').close();const h=location.hash.slice(1)||'today',u=all.find(x=>x.id==h),tab=u?TAB[h[0]]:h=='review'?'today':lists[h]?h:'today';
- if(u)({g:unit,w:deck,l:conv,s:echo})[h[0]](u);else if(h=='review')review();else(lists[h]||home)();
- $('back').hidden=!u&&h!='review';document.querySelectorAll('#nav a').forEach(a=>a.hash=='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0)};
+const route=()=>{R=null;sheet.onclick=null;if(yt)vstop();if($('wd').open)$('wd').close();const h=location.hash.slice(1)||'today',u=all.find(x=>x.id==h),V=h.match(/^v:([\w-]{11})$/),tab=u?TAB[h[0]]:V||h=='videos'?'shadow':h=='review'?'today':lists[h]?h:'today';
+ if(u)({g:unit,w:deck,l:conv,s:echo})[h[0]](u);else if(V)watch(V[1]);else if(h=='review')review();else(lists[h]||home)();
+ $('back').hidden=!u&&!V&&h!='videos'&&h!='review';document.querySelectorAll('#nav a').forEach(a=>a.hash=='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0)};
 addEventListener('hashchange',route);
-$('back').onclick=()=>{if(R){const b=R.back;R=null;if(location.hash==b)route();else location.hash=b}else location.hash=TAB[location.hash.length>2&&/\d/.test(location.hash)?location.hash[1]:'']||'today'};
+$('back').onclick=()=>{if(location.hash.startsWith('#v:'))location.hash='#videos';else if(location.hash=='#videos')location.hash='#shadow';else if(R){const b=R.back;R=null;if(location.hash==b)route();else location.hash=b}else location.hash=TAB[location.hash.length>2&&/\d/.test(location.hash)?location.hash[1]:'']||'today'};
 document.addEventListener('click',e=>{const t=e.target.closest('button,[data-w]');
  const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.3;if(e.clientX)look(Math.round(x*26),Math.round(Math.max(-10,Math.min(14,y*30))));
  if(!t)return e.target==$('wd')?$('wd').close():0;const d=t.dataset;

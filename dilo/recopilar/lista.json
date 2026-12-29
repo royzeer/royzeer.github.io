@@ -1,0 +1,16 @@
+{
+  "novedades": {
+    "Movies": ["@MOVIECLIPS"],
+    "Series": ["@Peacock", "@StrangerThings"],
+    "Interviews": ["@FallonTonight"],
+    "Talks": ["@TED", "@NASA"]
+  },
+  "canales": ["Movieclips", "HBO Max", "Max", "Miramax", "RomComs", "Paramount Movies", "Paramount Pictures", "Sony Pictures Entertainment", "Warner Bros.", "Universal Pictures", "20th Century Studios", "Searchlight Pictures", "Focus Features", "Lionsgate Movies", "A24", "Netflix", "Still Watching Netflix", "Stranger Things", "GameofThrones", "HBO", "FX Networks", "FX Networks and American Horror Story", "Hulu", "Peacock", "NBC", "The Office", "The Good Place", "Parks and Recreation", "Brooklyn Nine-Nine", "Superstore", "Seinfeld", "Gilmore Girls", "Friends", "Modern Family", "ABC", "The Big Bang Theory", "TBS", "AMC", "Breaking Bad", "GQ", "WIRED", "Vanity Fair", "Vogue", "Architectural Digest", "Team Coco", "The Tonight Show Starring Jimmy Fallon", "Jimmy Kimmel Live", "TheEllenShow", "TED", "TED-Ed", "TEDx Talks", "National Geographic", "NASA", "Saturday Night Live"],
+  "a_veces_bloqueados": ["The Office", "The Good Place", "Parks and Recreation", "Brooklyn Nine-Nine", "Superstore", "Miramax"],
+  "busquedas": {
+    "Movies": ["Movieclips Good Will Hunting", "Movieclips romantic comedy scene", "Movieclips Mean Girls", "Movieclips Legally Blonde", "Movieclips Back to the Future", "Movieclips The Martian", "Movieclips Interstellar scene", "Movieclips Spider-Man Tobey Maguire", "Movieclips The Pursuit of Happyness", "Movieclips 10 Things I Hate About You", "Movieclips The Proposal", "Movieclips Notting Hill", "Movieclips The Truman Show", "Movieclips Jurassic Park", "Movieclips School of Rock", "Movieclips The Terminal", "Movieclips Hitch", "Movieclips Catch Me If You Can", "Movieclips Practical Magic", "Movieclips Now You See Me", "Movieclips The Breakfast Club", "Movieclips 50 First Dates", "Movieclips mystery detective scene", "HBO Max movie scene"],
+    "Series": ["Game of Thrones clip HBO", "House of the Dragon clip HBO", "American Horror Story scene FX", "Stranger Things scene Netflix", "Gilmore Girls clip", "Seinfeld clip", "The Good Place clip", "The Office clip", "Parks and Recreation clip", "Brooklyn Nine-Nine clip", "Superstore clip", "Modern Family clip", "The Big Bang Theory clip", "Wednesday scene Netflix", "The Bear scene FX", "Only Murders in the Building clip Hulu", "Friends TBS clip", "Peacock series scene"],
+    "Interviews": ["GQ 10 things can't live without", "WIRED autocomplete interview", "Jimmy Fallon interview", "Jimmy Kimmel interview actor", "Conan O'Brien Team Coco interview", "Vanity Fair lie detector test", "Architectural Digest open door", "Game of Thrones cast interview"],
+    "Talks": ["TED short talk", "TED-Ed mystery history", "TED-Ed ancient history", "National Geographic ocean short", "NASA space explained", "TED talk language", "TED talk habits"]
+  }
+}

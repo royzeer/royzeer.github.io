@@ -81,6 +81,16 @@ h2{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:30px 0 10px}#shee
 .note{color:var(--soft);font-size:15px}.cred{font-size:13px;color:var(--soft);margin-top:36px}.cred a{color:var(--link)}
 .lk{color:var(--link);text-decoration:underline;text-underline-offset:3px;font-weight:600;padding:0}
 
+/* videos */
+.vids{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px 14px;margin-top:18px}.vids a{text-decoration:none;display:block}.vids img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:14px;background:var(--field);display:block;margin-bottom:8px}.vids strong{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:1.3;font-weight:600}.vids small{display:block;color:var(--soft);font-size:13px;margin-top:3px}
+.scr{aspect-ratio:16/9;margin:0 -10px;border-radius:14px;overflow:hidden;background:#000}.scr iframe{width:100%;height:100%;border:0;display:block}
+#in h1.vt{font-size:18px;letter-spacing:0;line-height:1.3}
+.video #mouth{min-height:0}.video #in{gap:12px}.video .top{height:62px}.video #eyes i{width:56px;height:56px}.video #eyes b{left:15px;top:15px;width:26px;height:26px}.video #teeth{height:24px;margin-bottom:14px}.video #teeth .now{height:32px}.video #sheet{padding-top:18px}
+.vp{font-weight:600;font-size:17px;text-align:center;min-height:26px}
+.vb{display:grid;grid-template-columns:64px 1fr 64px;gap:10px;margin:10px 0 18px}.vb button{padding:0}.vb :disabled{opacity:.4;cursor:default}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}.tri .alt{padding:0 6px;min-height:48px;font-size:15px}#mh{margin:0 0 14px}
+.cut{display:grid;grid-template-columns:56px 1fr 1fr;gap:8px;align-items:center;font-weight:600}.cut .alt{min-height:48px}
+
 /* barra */
 #nav{position:fixed;z-index:5;left:50%;translate:-50% 0;bottom:calc(env(safe-area-inset-bottom) + 14px);width:min(460px,calc(100% - 24px));display:flex;background:var(--plum);border-radius:26px;padding:6px;box-shadow:0 10px 26px #1d0c2459}
 @media(prefers-color-scheme:dark){#nav{background:#4a2456}}
@@ -97,4 +107,5 @@ dialog::backdrop{background:#1d0c24a6}#wb{padding:26px 20px calc(env(safe-area-i
 #face{position:sticky;top:0;align-self:start;width:100%;padding:7vh 34px 40px}#mouth{min-height:340px}#eyes i{scale:1.15}.top{height:104px}
 #sheet{border-radius:44px 0 0 44px;padding:48px 48px 130px}#sheet>*{margin-inline:0;max-width:620px}
 dialog{margin:auto;border-radius:32px}}
+@media(min-width:900px){.video #face{padding-top:3vh}.video #eyes i{scale:1}.video #sheet{padding-top:48px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
