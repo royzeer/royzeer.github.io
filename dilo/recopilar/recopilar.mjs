@@ -48,7 +48,7 @@ for (const [c, lista] of Object.entries(busquedas)) for (const q of [...(novedad
       if (!/^[\w-]{11}$/.test(v.id) || vistos.has(v.id) || cortados.includes(v.id) || !oficiales.has(v.f.toLowerCase()) || v.d < 45 || v.d > 480 || FUERA.test(v.t)) continue;
       vistos.add(v.id);
       if (await seInserta(v.id) != 200) continue;
-      nuevos.push({ ...v, c, a: hoy, ...(a_veces_bloqueados.includes(v.f) && { x: 1 }) }); // x: la app lo muestra al final n++;
+      nuevos.push({ ...v, c, a: hoy, ...(a_veces_bloqueados.includes(v.f) && { x: 1 }) }); n++; // x: la app lo muestra al final
       await pausa(300);
     }
     console.log(`${q}: ${n}`);
