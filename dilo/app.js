@@ -18,7 +18,7 @@ const due=()=>Object.keys(P.cards).filter(k=>P.cards[k].d<=day()&&card(k));
 const streak=()=>{let n=0,i=P.days[day()]?0:-1;while(P.days[day(i)]){n++;i--}return n};
 
 /* ---------- voz ---------- */
-const au=new Audio();au.preload='auto';let id=0,free=0;
+const au=new Audio();au.preload='auto';let id=0,free=0,mute=0;
 const SIL='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
 const files={},box=f=>files[f]??=fetch(f+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{delete files[f];return{}});
 const has=Object.hasOwn;
@@ -34,12 +34,12 @@ const talk=()=>{if(!on){jaw(0);return}const t=au.currentTime;if(kar&&!au.paused&
 const begin=(e,m)=>{env=e;const was=on;on=m;if(!was)talk()};
 const rec=(c,slow,me)=>new Promise((ok,no)=>{if(me!=id)return ok();const end=()=>{if(me==id)on=0;ok()};au.onended=end;au.onerror=no;au.onpause=()=>{if(me!=id)ok()};au.src='data:audio/mpeg;base64,'+c[0];au.preservesPitch=au.webkitPreservesPitch=true;au.defaultPlaybackRate=au.playbackRate=slow===true?.68:slow||1;au.play().then(()=>me==id&&begin(c[1],1)).catch(no)});
 const S=window.speechSynthesis;S?.getVoices();
-const phone=(t,slow,me)=>new Promise((ok,no)=>{const v=(S?.getVoices()||[]).filter(v=>/^en/i.test(v.lang)),x=v.find(v=>/en.US/i.test(v.lang)&&/natural|enhanced|google|samantha/i.test(v.name))||v.find(v=>/en.US/i.test(v.lang))||v[0];if(!x)return no();S.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=x;u.lang=x.lang;u.rate=slow===true?.6:slow||.95;let st=0;u.onstart=()=>{st=1;if(me==id)begin(null,2)};u.onend=()=>{if(me==id)on=0;ok()};u.onerror=e=>/interrupted|canceled/.test(e.error)?ok():no();window._u=u;S.speak(u);setTimeout(()=>{if(!st)no()},2500)});
+const phone=(t,slow,me)=>new Promise((ok,no)=>{const v=(S?.getVoices()||[]).filter(v=>/^en/i.test(v.lang)),x=v.find(v=>/en.US/i.test(v.lang)&&/natural|enhanced|google|samantha/i.test(v.name))||v.find(v=>/en.US/i.test(v.lang))||v[0];if(!x)return no();S.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=x;u.lang=x.lang;u.rate=slow===true?.6:slow||.95;let st=0;u.onstart=()=>{st=1;if(me==id)begin(null,2)};u.onboundary=e=>{if(me!=id||!kar||e.name=='sentence')return;const n=(t.slice(0,e.charIndex+1).match(/[A-Za-z](?:[A-Za-z]|'(?=[A-Za-z])|-(?=[A-Za-z]))*/g)||[]).length;kar.forEach((x,i)=>x.el.classList.toggle('sung',i<n))};u.onend=()=>{if(me==id)on=0;ok()};u.onerror=e=>/interrupted|canceled/.test(e.error)?ok():no();window._u=u;S.speak(u);setTimeout(()=>{if(!st)no()},2500)});
 const hush=()=>{id++;on=0;kar=null;jaw(0);S?.cancel();au.pause();document.querySelectorAll('.playing').forEach(b=>b.classList.remove('playing'))};
 const say=async(t,slow,btn)=>{hush();const me=id;btn?.classList.add('playing');
  if(!free){free=1;au.src=SIL;au.play().catch(()=>free=0)}
  let ok=0;for(const f of[async()=>{const c=await clip(t);if(!c)throw 0;await rec(c,slow,me)},()=>phone(t,slow,me)]){if(me!=id)return 0;try{await f();ok=1;break}catch{}}
- btn?.classList.remove('playing');if(!ok&&me==id){on=0;tell('No audio for this one yet. Turn on an English voice in your phone settings.')}return me==id};
+ btn?.classList.remove('playing');if(me==id)mute=!ok;if(!ok&&me==id){on=0;tell('No audio for this one yet. Turn on an English voice in your phone settings.')}return me==id};
 const wait=(ms,me)=>new Promise(r=>setTimeout(()=>r(me==id),ms));
 
 /* ---------- piezas ---------- */
@@ -107,7 +107,7 @@ const home=()=>{const t=today();
  add('g',D.grammar,P.g,'Grammar','Grammar, about 5 minutes');add('w',D.decks,P.w,'Everyday sentences','8 everyday sentences, about 5 minutes');add('s',D.shadow,P.s,'Shadowing','Shadowing, about 5 minutes');add('l',D.listen,P.l,'Conversation','Conversation, about 5 minutes');
  const go=st.find(x=>!x[3]),sp=SPARK[new Date().getDate()%SPARK.length],[e,es]=two(sp),c=streak(),[ke,kes]=two(KEEP);
  show(`<h1>${words(e)}</h1>${tr(es)}<div class="btns"><button class="alt" type="button" data-say="${esc(e)}">Listen</button>${at?`<button class="go" type="button" data-go="${at.id}">Continue</button>`:go?`<a class="go" href="${go[0]}">${st.some(x=>x[3])?'Keep going':'Start today'}</a>`:''}</div>${at?`<p>You stopped in the middle of: ${esc(at.t)}</p>`:''}`,
- `<h2>${go?"Today's practice":'You did it all today'}</h2>${go?'':'<p class="note">Come back tomorrow and your sentences will be waiting. Want more? Open any lesson.</p>'}<ul class="rows">${st.map(x=>row(...x)).join('')}</ul>
+ `<h2>${go?"Today's practice":'You did it all today'}</h2>${go?'':'<p class="note">Come back tomorrow and your sentences will be waiting. Want more? Open any lesson.</p>'}<ul class="rows">${st.map(x=>row(...x)).join('')}${row('#say','Your own sentence','Write anything, hear it and repeat it')}</ul>
  <h2>So far</h2><div class="stat"><div><b>${c}</b><span>${c==1?'day':'days'} in a row</span></div><div><b>${Object.keys(P.cards).length}</b><span>sentences learned</span></div><div><b>${all.filter(u=>P[u.id[0]][u.id]).length}</b><span>of ${all.length} lessons</span></div></div><p class="note" style="margin-top:14px">${esc(ke)}</p>${tr(kes)}
  ${app?'':`<h2>Keep Dilo on your home screen</h2><p>On Android, open the Chrome menu and tap Add to home screen. On iPhone, open this page in Safari, tap Share, then Add to Home Screen.</p>${tr('En Android, abre el menú de Chrome y toca Agregar a pantalla principal. En iPhone, abre esta página en Safari, toca Compartir y luego Agregar a inicio.')}<button id="ib" class="go big" type="button" ${inst?'':'hidden'}>Install Dilo</button>`}
  <p><button class="lk" type="button" data-lvl="">Change my level</button></p>
@@ -118,7 +118,7 @@ const lists={
  words(){show(`<h1>Learn whole sentences, not words</h1><p>Take the sentence as it is. Then make it yours.</p>`,`<form class="find" id="f"><input id="q" type="text" aria-label="Look up a word" placeholder="Look up a word" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="search" maxlength="60"><button>Look up</button></form><p id="fm" class="note" role="status"></p><div id="sug" class="chips"></div>
  ${byLv(D.decks,P.w,u=>two(u.c[0][2])[0])}<h2>Your saved words</h2>${saved.length?`<ul class="rows">${saved.map(x=>`<li class="r"><button class="pl" type="button" data-say="${esc(x.w)}" aria-label="Listen">${I.play}</button><span class="g"><button class="lk" type="button" data-w="${esc(x.w)}">${esc(x.w)}</button></span></li>`).join('')}</ul>`:'<p class="note">Tap a word anywhere in Dilo, then Save. It will come back in your practice, inside a sentence.</p>'}`);week()},
  listen(){show(`<h1>Real talk, at your speed</h1><p>Listen first without the text. Then read it. Then say it.</p>`,byLv(D.listen,P.l,u=>u.who.join(' and ')));week()},
- shadow(){show(`<h1>Be the echo</h1><p>Speak at the same time as the voice, half a second behind. Your mouth learns what your eyes can't.</p>${tr('Habla al mismo tiempo que la voz, medio segundo detrás. Tu boca aprende lo que tus ojos no pueden.')}`,`<ul class="rows" style="margin-bottom:26px">${row('#videos','Real scenes from the internet','Movies, series and interviews')}</ul>`+byLv(D.shadow,P.s,u=>two(u.l[0])[0]));week()}};
+ shadow(){show(`<h1>Be the echo</h1><p>Speak at the same time as the voice, half a second behind. Your mouth learns what your eyes can't.</p>${tr('Habla al mismo tiempo que la voz, medio segundo detrás. Tu boca aprende lo que tus ojos no pueden.')}`,`<ul class="rows" style="margin-bottom:26px">${row('#say','Your own sentence','Write anything, hear it and repeat it')}${row('#videos','Real scenes from the internet','Movies, series and interviews')}</ul>`+byLv(D.shadow,P.s,u=>two(u.l[0])[0]));week()}};
 const unit=u=>{const[us,ues]=two(u.use),[wy,wes]=two(u.trap[2]);show(`<h1>${esc(u.t)}</h1><p>${words(us)}</p>${tr(ues)}`,`<div class="pic">${draw(u.draw)}<p>${esc(u.cap)}</p></div><h2>How to build it</h2><p class="pat">${u.pat.map(x=>`<span>${esc(x)}</span>`).join('')}</p><h2>Hear it</h2>${u.ex.map(x=>line(x)).join('')}<h2>Watch out</h2><div class="trap"><p class="bad">${I.no}<span>${esc(u.trap[0])}</span></p><p>${I.ok}<span>${words(u.trap[1])}</span></p><p class="why" style="font-size:16px"><span>${words(wy)}</span></p>${tr(wes)}</div><button class="go big" type="button" data-go="${u.id}">Practice</button>`);week();$('back').hidden=false};
 const deck=u=>{show(`<h1>${esc(u.t)}</h1><p>Eight sentences. Learn four, use four, then again.</p><div class="btns"><button class="go" type="button" data-go="${u.id}">${P.w[u.id]?'Practice again':'Start'}</button></div>`,`<h2>The sentences</h2>${u.c.map(c=>line(c[2])).join('')}`);week()};
 /* reproduce todas las frases seguidas; f recibe el número de la frase */
@@ -251,6 +251,35 @@ const watch=async id=>{const lucky=auto;auto=0;const h=location.hash;if(!vid(id)
   if(all){if(cut){if(t>=cut[cut.length-1][1])return stop();const k=cut.findIndex(c=>t<c[1]);if(k>=0&&k!=i){i=k;seg=[...cut[i]];paint()}}else if(t>=seg[1]){seg=[t,t+len];paint()}return}
   if(t>=seg[1]){if(mode=='listen')stop();else if(mode=='turn'){gap=now+Math.max(1800,(seg[1]-seg[0])*1300/rate);yt.pauseVideo();paint()}else go()}},60)};
 
+/* ---------- tu propia frase: la escribes, Dilo la dice y tú la repites ---------- */
+let mys=get('mys',[]);
+lists.say=()=>{let t='',live=0,n=0,mode='turn',rate=0;const N=10;
+ const MH={turn:'Dilo says it, then waits for you to say it alone.',together:'It repeats without waiting. Speak at the same time as the voice.',listen:'Hear it once and stop.'};
+ show(`<div id="sf"><h1>Write it, hear it, say it</h1><p>Any sentence you want. Dilo says it and you repeat it.</p>${tr('La frase que tú quieras. Dilo la dice y tú la repites.')}</div><h1 id="ka" style="font-size:clamp(22px,6.4vw,31px)" hidden></h1><p id="sp" role="status" hidden></p>`,
+ `<form class="find" id="sy"><input id="si" type="text" lang="en" aria-label="Your sentence in English" placeholder="Write a sentence in English" autocomplete="off" enterkeyhint="go" maxlength="220"><button>Say it</button></form>
+ <div id="sc" hidden><button class="go big" type="button" id="sb" style="margin:8px 0 18px">Play</button>
+ <div class="tri" id="sm" role="group" aria-label="How to practice">${[['listen','Just listen'],['together','Together'],['turn','My turn']].map(([k,x])=>`<button class="alt" type="button" data-k="${k}" aria-pressed="${k==mode}">${x}</button>`).join('')}</div><p id="mh" class="note"></p>
+ <div class="tri" id="sz" role="group" aria-label="Speed">${[[.5,'Very slow'],[.72,'Slow'],[0,'Normal']].map(([k,x])=>`<button class="alt" type="button" data-k="${k}" aria-pressed="${!k}">${x}</button>`).join('')}</div></div>
+ <div id="sl"></div>`);week();
+ const st=x=>{const p=$('sp');if(p&&p.textContent!=x)p.textContent=x};
+ const paint=()=>{if(!$('sb'))return;$('sb').textContent=live?'Stop':n>=N?'Ten more times':'Play';$('mh').textContent=MH[mode];if(t)teeth(Array.from({length:N},(_,i)=>({c:i<n?'on':''})),n<N?n:-1)};
+ const list=()=>{$('sl').innerHTML=`<h2>Your sentences</h2>${mys.length?`<ul class="rows">${mys.map((x,i)=>`<li class="r"><span class="g"><button class="lk" type="button" data-i="${i}" style="text-align:start">${esc(x)}</button></span><button class="pl" type="button" data-del="${i}" aria-label="Delete">${I.no.replace('<svg','<svg style="fill:none;stroke:currentColor"')}</button></li>`).join('')}</ul>`:'<p class="note">The sentences you write stay here, on this phone.</p>'}`};
+ const go=async()=>{if(!t)return;if(n>=N)n=0;const me=live={};sheet.querySelector('.toast')?.remove();paint();
+  while(live===me){const ka=$('ka');ka.querySelectorAll('.sung').forEach(x=>x.classList.remove('sung'));st('Listen');const t0=performance.now(),p=say(t,rate);sing();
+   if(!await p||live!==me||mute)break;const ms=performance.now()-t0;
+   if(mode=='listen')break;
+   if(mode=='turn'){st('Your turn. Say it now');if(!await wait(Math.max(2000,ms*1.3+700),id)||live!==me)break}else if(!await wait(450,id)||live!==me)break;
+   n++;if(n==1)did('s');if(n>=N){mood('happy',3000);break}paint()}
+  if(live===me||!live){live=0;if($('sp')){st(n>=N?'Ten times. Now say it from memory':'');paint()}}};
+ const stop=()=>{live=0;hush();st('');paint()};
+ const use=x=>{t=x;n=0;live=0;mys=[t,...mys.filter(y=>y!=t)].slice(0,40);put('mys',mys);$('sf').hidden=true;$('sc').hidden=false;const k=$('ka');k.hidden=$('sp').hidden=false;k.innerHTML=words(t);list();scrollTo({top:0,behavior:still.matches?'auto':'smooth'});go()};
+ $('sy').onsubmit=e=>{e.preventDefault();const x=$('si').value.replace(/[’`]/g,"'").replace(/\s+/g,' ').trim();if(!x)return $('si').focus();$('si').value='';$('si').blur();use(x)};
+ $('sb').onclick=()=>live?stop():go();
+ const press=(b,f)=>b.onclick=e=>{const q=e.target.closest('button');if(!q)return;b.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==q));f(q.dataset.k);if(live)go();else paint()};
+ press($('sm'),k=>mode=k);press($('sz'),k=>rate=+k);
+ $('sl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.del){mys.splice(+b.dataset.del,1);put('mys',mys);list()}else use(mys[+b.dataset.i])};
+ list();box('a/index');box('h/index')};
+
 /* ---------- diccionario ---------- */
 const load=f=>box('d/'+f);
 const norm=s=>s.toLowerCase().replace(/[’`]/g,"'").replace(/[¡!¿?.,;:"]/g,'').replace(/\s+/g,' ').trim();
@@ -265,11 +294,11 @@ const lookup=async raw=>{const w=norm(raw);if(!w)return;let e=await find(w);if(!
 $('wd').addEventListener('close',()=>{hush();if(location.hash=='#words')lists.words()});
 
 /* ---------- navegación y eventos ---------- */
-const route=()=>{R=null;sheet.onclick=null;if(yt)vstop();if($('wd').open)$('wd').close();const h=location.hash.slice(1)||'today',u=all.find(x=>x.id==h),V=h.match(/^v:([\w-]{11})$/),tab=u?TAB[h[0]]:V||h=='videos'?'shadow':h=='review'?'today':lists[h]?h:'today';
+const route=()=>{R=null;sheet.onclick=null;if(yt)vstop();if($('wd').open)$('wd').close();const h=location.hash.slice(1)||'today',u=all.find(x=>x.id==h),V=h.match(/^v:([\w-]{11})$/),tab=u?TAB[h[0]]:V||h=='videos'||h=='say'?'shadow':h=='review'?'today':lists[h]?h:'today';
  if(u)({g:unit,w:deck,l:conv,s:echo})[h[0]](u);else if(V)watch(V[1]);else if(h=='review')review();else(lists[h]||home)();
- $('back').hidden=!u&&!V&&h!='videos'&&h!='review';document.querySelectorAll('#nav a').forEach(a=>a.hash=='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0)};
+ $('back').hidden=!u&&!V&&h!='videos'&&h!='say'&&h!='review';document.querySelectorAll('#nav a').forEach(a=>a.hash=='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0)};
 addEventListener('hashchange',route);
-$('back').onclick=()=>{if(location.hash.startsWith('#v:'))location.hash='#videos';else if(location.hash=='#videos')location.hash='#shadow';else if(R){const b=R.back;R=null;if(location.hash==b)route();else location.hash=b}else location.hash=TAB[location.hash.length>2&&/\d/.test(location.hash)?location.hash[1]:'']||'today'};
+$('back').onclick=()=>{if(location.hash.startsWith('#v:'))location.hash='#videos';else if(location.hash=='#videos'||location.hash=='#say')location.hash='#shadow';else if(R){const b=R.back;R=null;if(location.hash==b)route();else location.hash=b}else location.hash=TAB[location.hash.length>2&&/\d/.test(location.hash)?location.hash[1]:'']||'today'};
 document.addEventListener('click',e=>{const t=e.target.closest('button,[data-w]');
  const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.3;if(e.clientX)look(Math.round(x*26),Math.round(Math.max(-10,Math.min(14,y*30))));
  if(!t)return e.target==$('wd')?$('wd').close():0;const d=t.dataset;
