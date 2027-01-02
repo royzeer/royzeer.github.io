@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mis palabras de inglés</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b4f8a">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121417);--ink:light-dark(#15181c,#eceef0);--soft:light-dark(#5b626b,#a3abb4);--line:light-dark(#d9dde1,#33383e);--fill:light-dark(#f1f3f4,#1d2125);--ac:light-dark(#0b4f8a,#8fc1ee);--on:light-dark(#fff,#0d1b28)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ol,ul{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer}
+button.go{background:var(--ac);border-color:var(--ac);color:var(--on);font-weight:600}
+input,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+a{color:var(--ac)}
+main,header{max-width:760px;margin:auto;padding-inline:20px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding-top:24px}h1{font-size:20px;font-weight:600}
+nav{display:flex;gap:4px;margin-top:14px;border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;padding:0 12px;color:var(--soft);flex:none;background:none}
+nav button[aria-pressed=true]{color:var(--ink);border-color:var(--ac);font-weight:600}
+#est{margin-top:10px;justify-content:space-between}#note{font-size:14px;color:var(--soft)}#est button{min-height:36px;font-size:14px}[hidden]{display:none!important}
+#caja{background:var(--fill);padding:18px;border-radius:6px;margin-top:10px}#caja ol{padding-left:20px;margin:8px 0 14px}#caja li{padding:4px 0}#err{min-height:24px}
+</style>
+<header><h1>Mis palabras de inglés</h1>
+<nav aria-label="Secciones"><button data-v="hoy">Hoy</button><button data-v="rep">Repaso</button><button data-v="cua">Cuaderno</button><button data-v="lis">Mis palabras</button></nav>
+<div class="row" id="est"><p id="note" aria-live="polite">Cargando...</p><button id="con" hidden>Conectar con GitHub</button><button id="des" hidden>Desconectar</button></div>
+<form id="caja" hidden><p>Se hace una sola vez en cada dispositivo.</p><ol><li><a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Mis%20palabras" target="_blank" rel="noopener">Crea tu llave en GitHub</a>. Deja marcado solo <strong>gist</strong>, en Expiration elige cuánto dura y pulsa Generate token.</li><li>Copia la llave y pégala aquí.</li></ol><input type="text" name="username" value="mis-palabras" autocomplete="username" hidden><label for="llave">Llave de GitHub</label><div class="row"><input id="llave" type="password" autocomplete="current-password" placeholder="ghp_..." style="flex:1 1 220px"><button class="go">Conectar</button></div><p id="err" aria-live="polite"></p><p class="mut">Es como una contraseña: no se la pases a nadie. Solo queda guardada en este dispositivo.</p></form></header>
+<style>
+main{padding-block:12px 64px}
+.top{justify-content:space-between;font-size:15px;color:var(--soft)}
+.step button{width:44px;padding:0}
+.bar{height:6px;background:var(--fill);border-radius:3px;margin:12px 0 30px}.bar i{display:block;height:6px;border-radius:3px;background:var(--ac)}
+.w{font:600 clamp(40px,9vw,60px)/1.05 Literata,Georgia,serif;overflow-wrap:anywhere}
+.ty{color:var(--soft);font-style:italic}
+.def{font:400 21px/1.45 Literata,Georgia,serif;margin:14px 0 20px}
+dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 14px;margin:0 0 26px}dt{color:var(--soft)}dd{margin:0;font-weight:500}
+.sen{list-style:none;padding:0;margin:0 0 20px;border-top:1px solid var(--line)}
+.sen li{font-size:19px;padding:13px 0;border-bottom:1px solid var(--line)}
+.sen li{display:flex;gap:12px;align-items:center}.sen li span{flex:1}
+.sp{width:44px;padding:0;flex:none;display:inline-grid;place-items:center;border-radius:50%;color:var(--ac)}.sp svg{width:20px;height:20px}.sp[aria-busy=true]{background:var(--ac);color:var(--on)}
+.hw{display:flex;gap:16px;align-items:center;flex-wrap:wrap}select{font:inherit;color:inherit;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.sen b{color:var(--ac);font-weight:600}
+h2{font-size:24px;line-height:1.2;font-weight:600;margin:8px 0 10px}h3{font-size:17px;font-weight:600;margin:28px 0 8px}
+label{display:block;font-weight:500;margin-bottom:6px}
+.act{margin-top:16px}.mut{color:var(--soft)}
+.ex{padding-left:24px}.ex li{padding:9px 0;font-size:18px}.ans{color:var(--ac);font-weight:600}
+.it{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.it span:last-child{color:var(--soft);font-size:14px;flex:none}
+.model{background:var(--fill);padding:16px 18px;border-radius:6px;font-size:18px;margin:12px 0}
+</style>
+<main id="m"></main>
+<script src="sync.js"></script>
+<script>
+{
+let W=[];
+// titulo, modelo, pista, ejercicios [pregunta, respuesta], frases propias
+const C=[
+["Sigue hoy: have","I have worked here since December.","Empezó antes y todavía sigue.",[["I ___ (live) in this city for three years.","have lived"],["She ___ (work) here since 2024.","has worked"],["We ___ (know) each other for a long time.","have known"],["I ___ (not see) him since Monday.","haven't seen"],["They ___ (be) friends since school.","have been"]],"Escribe 3 cosas que haces hace tiempo: I have ... for / since ..."],
+["Ya terminó: pasado","I worked twelve hours yesterday.","Dices cuándo fue y ya se acabó.",[["I ___ (see) her last night.","saw"],["We ___ (go) to the beach on Sunday.","went"],["He ___ (not call) me yesterday.","didn't call"],["They ___ (buy) a house in 2020.","bought"],["___ you ___ (sleep) well last night?","Did / sleep"]],"Escribe 3 cosas que hiciste ayer."],
+["¿Sigue o ya terminó?","How long have you known him? I met him in 2022.","Antes de escribir, pregúntate si sigue hoy.",[["I ___ (meet) my boss last month.","met"],["I ___ (know) my boss for a month.","have known"],["How long ___ you ___ (live) here?","have / lived"],["When ___ you ___ (move) here?","did / move"],["She ___ (be) sick since Friday.","has been"]],"Escribe 2 preguntas con How long have you...? y 2 con When did you...?"],
+["Preguntas dentro de una frase","I don't know how much it costs.","Primero la persona o cosa, después el verbo.",[["Where is the bathroom? Can you tell me where ___?","the bathroom is"],["What does he want? I don't know what ___.","he wants"],["How much does the room cost? I don't know how much ___.","the room costs"],["What time does it open? Do you know what time ___?","it opens"],["Where do they live? I don't know where ___.","they live"]],"Escribe 3 frases con I don't know what / where / why..."],
+["Está pasando ahora: -ing","The guests are leaving.","am / is / are + verbo con -ing.",[["Look! The bus ___ (come).","is coming"],["I ___ (study) right now.","am studying"],["They ___ (not work) today.","aren't working"],["What ___ you ___ (do)?","are / doing"],["She ___ (talk) on the phone.","is talking"]],"Mira a tu alrededor y escribe 3 cosas que están pasando."],
+["Alguien se lo hace","The rooms are cleaned every day.","La cosa no hace la acción: la recibe.",[["Breakfast ___ (serve) at 7.","is served"],["This hotel ___ (build) in 1990.","was built"],["The doors ___ (close) at midnight every day.","are closed"],["My phone ___ (steal) last week.","was stolen"],["English ___ (speak) here.","is spoken"]],"Escribe 3 cosas que se hacen cada día en tu trabajo."],
+["Prohibido o no hace falta","You can't smoke here. You don't have to pay.","can't = prohibido. don't have to = no es necesario.",[["It's free. You ___ pay.","don't have to"],["It's dangerous. You ___ swim here.","can't"],["Tomorrow is a holiday. I ___ work.","don't have to"],["This is a hospital. You ___ shout.","can't"],["You ___ bring food. We have a lot.","don't have to"]],"Escribe 2 reglas del hotel con can't y 2 cosas que no tienes que hacer hoy."],
+["Unir ideas","Although I was tired, I studied.","although = aunque, unless = a menos que, so = así que.",[["___ it was late, he helped us.","Although"],["I was hungry, ___ I made a sandwich.","so"],["You can't enter ___ you have a ticket.","unless"],["I stayed home ___ I was sick.","because"],["___ it's expensive, I love it.","Although"]],"Escribe 1 frase sobre tu día con although, 1 con so y 1 con unless."]];
+const $=i=>document.getElementById(i),m=$("m"),GAP=[1,3,7,30,90];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),hl=s=>esc(s).replace(/\*(.+?)\*/g,"<b>$1</b>");
+const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const B={};let base=[],S={},F=[],n=10,more=0,cd=0,v="hoy",es=false,show=false,keys=false,D={},ready=false;
+const idx=()=>base,today=()=>idx().filter(i=>S[i]?.first===day()).length,fresh=()=>idx().filter(i=>!S[i]),due=()=>idx().filter(i=>S[i]&&S[i].due<=day()&&S[i].first!==day());
+const say=t=>$("note").textContent=t;
+const put=(k,x)=>Sync.put(k,x);
+const hear=w=>`<a href="https://youglish.com/pronounce/${encodeURIComponent(w)}/english/us" target="_blank" rel="noopener">Oírla en videos de personas reales</a>`;
+const SP=(i,k)=>`<button class="sp" data-i="${esc(i)}" data-k="${k}" aria-label="Escuchar ${k?"la frase":"la palabra"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>`;
+const big=i=>`<div class="hw"><p class="w" lang="en">${esc(B[i][0])}</p>${SP(i,0)}</div>`;
+// Cada archivo de voz trae 10 palabras; el ultimo dato de cada palabra dice donde empieza y termina cada audio.
+const au=new Audio(),pk={};let url=null,tok=0;
+const rec=i=>B[i][8];
+const pack=p=>pk[p]??=fetch("voz/"+p+".mp3").then(x=>{if(!x.ok)throw 0;return x.arrayBuffer()}).then(b=>pk[p]=b).catch(e=>{delete pk[p];throw e});
+function device(t){if(!window.speechSynthesis)return Promise.reject();const u=new SpeechSynthesisUtterance(t),vs=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang));
+u.voice=vs.find(x=>/(andrew|brian|guy|christopher|eric|roger|steffan).*natural/i.test(x.name))||vs.find(x=>/aaron|evan|nathan|tom|alex|guy|david|mark|male(?!.*female)/i.test(x.name)&&!/female/i.test(x.name))||vs[0]||null;u.lang="en-US";u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u);return new Promise(r=>{u.onend=u.onerror=r})}
+async function hearIt(i,k,b){const w=B[i],t=(k?w[6][k-1]:w[0]).replace(/\*/g,""),me=++tok;au.pause();document.querySelectorAll(".sp[aria-busy]").forEach(x=>x.removeAttribute("aria-busy"));b.setAttribute("aria-busy","true");
+try{const o=rec(i);if(o){const p=Math.floor(+i.slice(1)/10),buf=pk[p] instanceof ArrayBuffer?pk[p]:await pack(p);if(me!==tok)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([buf.slice(o[k][0],o[k][1])],{type:"audio/mpeg"}));au.src=url;await au.play();await new Promise(r=>{au.onended=au.onpause=r})}
+else await device(t)}
+catch(e){if(me===tok&&e?.code!=="stopped"&&e?.name!=="AbortError")say("No se pudo reproducir la voz. Inténtalo otra vez.")}
+if(me===tok)document.querySelectorAll(".sp[aria-busy]").forEach(x=>x.removeAttribute("aria-busy"))}
+function body(i){const w=B[i];return `<p class="def" lang="en">${esc(w[2])}</p><dl>${[["Synonym",w[3]],["Antonym",w[4]],["Also",w[5]]].filter(a=>a[1]).map(a=>`<dt>${a[0]}</dt><dd lang="en">${esc(a[1])}</dd>`).join("")}</dl><ul class="sen" lang="en">${w[6].map((s,k)=>`<li>${SP(i,k+1)}<span>${hl(s)}</span></li>`).join("")}</ul>`}
+const V={
+hoy(){const t=today(),goal=n+more,f=fresh();let h=`<div class="row top"><span>${t} de ${goal} palabras hoy</span><span class="row step"><button id="minus" aria-label="Menos palabras al día">-</button><span>${n} al día</span><button id="plus" aria-label="Más palabras al día">+</button></span></div><div class="bar"><i style="width:${Math.min(100,Math.round(t/goal*100))}%"></i></div>`;
+if(!f.length)return h+`<h2>Terminaste todas las palabras</h2><p>Las nuevas aparecen aquí solas cuando se agregan. Mientras tanto, sigue con el repaso.</p>`;
+if(t>=goal)return h+`<h2>Listo por hoy</h2><p>Mañana vuelven en el repaso para que no se te olviden.</p><div class="row act"><button class="go" id="extra">Quiero otra palabra</button><button id="toR">Ir al repaso</button></div>`;
+const i=f[0],w=B[i];return h+`${big(i)}<p class="ty" lang="en">${esc(w[1])}</p>${body(i)}<p class="row">${hear(w[0])}<button id="es">${es?esc(w[7]):"Ver en español"}</button></p><h3><label for="mine">Escribe tu propia frase con esta palabra</label></h3><textarea id="mine" rows="2" lang="en" spellcheck="true" placeholder="I...">${esc(D.mine)}</textarea><div class="row act"><button class="go" id="next">Ya la aprendí, siguiente</button><button id="known">Ya la sabía</button></div>`},
+rep(){const q=due();if(!q.length)return `<h2>No tienes repaso pendiente</h2><p>Cada palabra vuelve al día siguiente, a los 3 días, a la semana y al mes.</p>`;
+const w=B[q[0]];return `<p class="mut">${q.length} por repasar</p><p class="def" lang="en">${esc(w[2])}</p><p style="font-size:21px" lang="en">${esc(w[6][0]).replace(/\*.+?\*/,"________")}</p><p class="act mut">Di la frase completa en voz alta antes de ver la respuesta.</p>`+(show?`<div class="act">${big(q[0])}</div>${body(q[0])}<div class="row"><button class="go" id="ok">La recordé</button><button id="no">No la recordé</button></div>`:`<div class="act"><button class="go" id="see">Ver la respuesta</button></div>`)},
+cua(){const c=C[cd];return `<div class="row top"><span>Tema ${cd+1} de ${C.length}</span><span class="row"><button id="cp">Anterior</button><button id="cn">Siguiente</button></span></div><h2 class="act">${esc(c[0])}</h2><p>${esc(c[2])}</p><p class="model" lang="en">${esc(c[1])}</p><h3>1. Copia el ejemplo y completa estas frases a mano</h3><ol class="ex" lang="en">${c[3].map(e=>`<li>${esc(e[0])}${keys?`<br><span class="ans">${esc(e[1])}</span>`:""}</li>`).join("")}</ol><button id="keys">${keys?"Ocultar respuestas":"Ya terminé, ver respuestas"}</button><h3>2. Ahora sobre ti</h3><p>${esc(c[4])}</p><h3>3. Corrección</h3><p>Léelas en voz alta, tómale una foto a la hoja y pide que te la corrijan.</p>`},
+lis(){const k=idx().filter(i=>S[i]).reverse();return `<h3><label for="falta">¿Qué quisiste decir y no supiste cómo?</label></h3><p class="mut">Escríbelo en español. Queda guardado para que lo busques o lo preguntes después.</p><div class="row act"><input id="falta" value="${esc(D.falta)}" placeholder="Por ejemplo: me quedé dormido" style="flex:1 1 220px"><button class="go" id="add">Guardar</button></div>${F.map(f=>`<div class="it"><span>${esc(f.t)}</span><button data-del="${esc(f.id)}">Quitar</button></div>`).join("")}<h3>${k.length} palabras aprendidas</h3><p class="mut">${fresh().length} listas para aprender</p>${k.length?k.map(i=>`<div class="it"><span lang="en"><strong>${esc(B[i][0])}</strong><br>${esc(S[i].mine||B[i][2])}</span><span>repaso ${esc(String(S[i].due).slice(5).split("-").reverse().join("/"))}</span></div>`).join(""):`<p class="mut">Aquí irán apareciendo con la frase que escribas.</p>`}`}};
+function draw(){document.querySelectorAll("nav button").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.v===v);if(b.dataset.v==="rep")b.textContent="Repaso"+(due().length?" ("+due().length+")":"")});
+const a=document.activeElement?.id;m.innerHTML=ready?V[v]():"";if(ready){const q=v==="rep"?due()[0]:fresh()[0];if(q&&rec(q))Promise.resolve(pack(Math.floor(+q.slice(1)/10))).catch(()=>{})}if(a==="mine"||a==="falta"){const e=$(a);if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}}
+function learn(st,known){const i=fresh()[0],x={first:known?"antes":day(),stage:st,due:day(GAP[st]),mine:(D.mine||"").trim()};S[i]=x;D.mine="";es=false;put("words/"+i,x);draw();scrollTo(0,0);}
+function grade(ok){const i=due()[0],o=S[i],st=ok?Math.min(o.stage+1,GAP.length-1):0,x={first:o.first,stage:st,due:day(GAP[st]),mine:o.mine||""};S[i]=x;show=false;put("words/"+i,x);draw();scrollTo(0,0)}
+const cfg=()=>put("cfg/main",{n,cd});
+const A={minus(){n=Math.max(1,n-1);cfg()},plus(){n=Math.min(100,n+1);cfg()},extra(){more++},toR(){v="rep"},es(){es=!es},see(){show=true},keys(){keys=!keys},cp(){cd=(cd+C.length-1)%C.length;keys=false;cfg()},cn(){cd=(cd+1)%C.length;keys=false;cfg()}};
+m.onclick=async e=>{const b=e.target.closest("button");if(!b)return;
+if(b.classList.contains("sp"))return hearIt(b.dataset.i,+b.dataset.k,b);
+if(b.id==="next")return learn(0);if(b.id==="known")return learn(3,true);if(b.id==="ok")return grade(true);if(b.id==="no")return grade(false);
+if(b.id==="add"){const t=(D.falta||"").trim();if(!t){$("falta").focus();return}
+put("faltan/"+Date.now(),{t,d:day()});D.falta="";read();return draw()}
+if(b.dataset.del){put("faltan/"+b.dataset.del,null);read();return draw()}
+if(A[b.id]){A[b.id]();draw()}};
+m.oninput=e=>{if(e.target.id)D[e.target.id]=e.target.value};
+document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(b){v=b.dataset.v;show=false;draw()}};
+function read(){S=Object.fromEntries(Sync.all("words"));F=Sync.all("faltan").sort((a,b)=>a[0]-b[0]).map(([id,x])=>({id,t:x.t}));const c=Sync.get("cfg/main");if(c){n=Number(c.n)||10;cd=Math.min(C.length-1,Number(c.cd)||0)}}
+const TXT={local:"Tu avance solo está en este dispositivo.",sincronizando:"Guardando...",guardado:"Guardado en tu GitHub.",sinred:"Sin internet. Se guardará cuando vuelva.",error:"GitHub no respondió. Se intentará otra vez.",llave:"La llave venció. Conéctate otra vez."};
+function state(s){say(TXT[s]);$("con").hidden=Sync.connected();$("des").hidden=!Sync.connected()}
+$("con").onclick=()=>{$("caja").hidden=!$("caja").hidden};
+$("des").onclick=()=>Sync.disconnect();
+$("caja").onsubmit=async e=>{e.preventDefault();const k=$("llave").value.trim();if(!k){$("err").textContent="Pega la llave primero.";return}
+$("err").textContent="Conectando...";if(await Sync.connect(k)){$("llave").value="";$("err").textContent="";$("caja").hidden=true;read();draw()}else $("err").textContent="No funcionó. Revisa que la copiaste completa y que tiene el permiso gist."};
+fetch("palabras.json",{cache:"no-cache"}).then(x=>{if(!x.ok)throw 0;return x.json()}).then(w=>{W=w;base=w.map((x,i)=>(B["w"+i]=x,"w"+i));read();ready=true;draw();
+return Sync.start(()=>{read();draw()},state)}).catch(()=>say("No se pudieron cargar las palabras. Revisa tu internet y recarga."));
+}
+</script></body></html>
