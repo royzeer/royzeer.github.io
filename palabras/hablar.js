@@ -2,7 +2,7 @@
 const Hablar = (() => {
   const $ = i => document.getElementById(i), SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const movil = /android|iphone|ipad/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /mac/i.test(navigator.userAgent));
-  let X = null, e = 0, q = 0, on = false, rec = null, loading = null;
+  let X = null, e = 0, q = 0, on = false, cur = null, auto = false, granted = false, loading = null;
   const doc = i => Sync.get('ans/e' + (i + 1)) || { a: {}, ok: {} };
   const ans = (i, k) => (doc(i).a[k] || '').trim();
   const write = (i, k, t) => { const d = doc(i), ok = { ...d.ok }; delete ok[k]; Sync.put('ans/e' + (i + 1), { a: { ...d.a, [k]: t }, ok }) };
@@ -45,29 +45,40 @@ const Hablar = (() => {
     $('s').textContent = s; $('ask').textContent = ask; $('resp').value = doc(e).a[q] || ''; $('live').textContent = '';
     $('sig').textContent = q < x.q.length - 1 ? 'Siguiente' : 'Terminar y calificar'; $('ant').disabled = !e && !q;
   }
-  function look() { $('mic').setAttribute('aria-pressed', on); $('ml').textContent = on ? 'Escuchando, toca para parar' : 'Hablar' }
-  // Cada escucha pertenece a una pregunta: lo que llegue tarde cae en la pregunta correcta.
-  function listen() {
-    const r = new SR(), i = e, k = q; rec = r; r.lang = 'en-US'; r.interimResults = true; r.continuous = !movil;
+  function look() { $('mic').setAttribute('aria-pressed', on); $('ml').textContent = on ? 'Escuchando, toca para parar' : ans(e, q) ? 'Decirla otra vez' : 'Hablar' }
+  // Cada toma es un reconocimiento nuevo que reemplaza la respuesta anterior. El texto se guarda mientras llega,
+  // asi que no depende de que el navegador avise que termino (en algunos celulares no avisa).
+  function kill() { const c = cur; cur = null; if (!c) return; clearTimeout(c.dog); const r = c.r; r.onresult = r.onerror = r.onend = r.onstart = null; try { r.abort() } catch {} }
+  function off(t) { kill(); on = false; $('live').textContent = ''; look(); if (t) aviso(t) }
+  function take() { kill(); write(e, q, ''); $('resp').value = ''; on = auto = true; look(); prog(); aviso('Un momento...'); const i = e, k = q; setTimeout(() => { if (on && !cur && i === e && k === q) listen(0) }, 150) }
+  function listen(tries) {
+    const r = new SR(), i = e, k = q, c = cur = { r, text: '', dog: 0 }; r.lang = 'en-US'; r.interimResults = true; r.continuous = !movil;
+    const again = t => { kill(); if (tries < 4) setTimeout(() => { if (on && !cur && i === e && k === q) listen(tries + 1) }, 250); else off(t) };
+    if (granted) c.dog = setTimeout(() => again('El micrófono no respondió. Toca el botón otra vez.'), 4000);
+    r.onstart = () => { granted = true; clearTimeout(c.dog); aviso('Te escucho. Habla en inglés.') };
     r.onresult = ev => {
-      let live = '', fin = '';
-      for (let n = ev.resultIndex; n < ev.results.length; n++) ev.results[n].isFinal ? fin += ' ' + ev.results[n][0].transcript : live += ev.results[n][0].transcript;
-      if (fin.trim()) { write(i, k, (ans(i, k) + ' ' + fin.trim()).trim()); if (i === e && k === q) $('resp').value = ans(i, k); prog() }
-      if (rec === r) $('live').textContent = live;
+      clearTimeout(c.dog); let t = ''; for (const x of ev.results) t += ' ' + x[0].transcript;
+      t = t.replace(/\s+/g, ' ').trim(); if (!t) return; c.text = t; write(i, k, t);
+      if (i === e && k === q) { $('resp').value = t; prog() }
     };
     r.onerror = ev => {
-      if (ev.error === 'no-speech' || ev.error === 'aborted') return;
-      on = false; look();
-      aviso({ 'not-allowed': 'Permite el micrófono para esta página y toca Hablar otra vez.', 'audio-capture': 'No encontré un micrófono.', network: 'Sin internet el micrófono no puede escribir.' }[ev.error] || 'El micrófono falló. Toca Hablar otra vez.');
+      if (ev.error === 'no-speech') return;
+      if (ev.error === 'aborted') return c.text ? off() : again('Otra aplicación está usando el micrófono. Ciérrala y toca el botón otra vez.');
+      auto = false;
+      off({ 'not-allowed': 'Permite el micrófono para esta página y toca el botón otra vez.', 'service-not-allowed': 'Aquí el micrófono está bloqueado. Abre la página directamente en Google Chrome.', 'audio-capture': 'No encontré un micrófono.', network: 'Sin internet el micrófono no puede escribir.' }[ev.error] || 'El micrófono falló. Toca el botón otra vez.');
     };
-    r.onend = () => { if (on) { try { listen() } catch { on = false; look() } } else if (rec === r) { rec = null; $('live').textContent = '' } };
-    r.start();
+    r.onend = () => { if (cur !== c) return; if (!on || c.text) off(c.text ? 'Listo. Si te equivocaste, toca Decirla otra vez.' : ''); else again('No escuché nada. Toca el botón y habla más cerca.') };
+    try { r.start() } catch { again('El micrófono falló. Toca el botón otra vez.') }
   }
-  function stop() { on = false; look(); try { rec?.stop() } catch {} }
-  function go(i, k) { e = i; q = k; draw(); if (on) try { rec?.stop() } catch {} }
+  // Al parar se espera un momento por las ultimas palabras; si el navegador no responde, se cierra igual.
+  function stop() {
+    auto = false; on = false; look(); const c = cur; if (!c) return;
+    try { c.r.stop() } catch {} setTimeout(() => { if (cur === c) off() }, 900);
+  }
+  function go(i, k) { const sigue = auto; kill(); on = false; e = i; q = k; draw(); look(); if (sigue && !ans(e, q)) take() }
 
   function grade() {
-    stop(); const x = X[e], N = x.q.length, g = x.q.map((_, k) => good(e, k)), n = g.filter(Boolean).length, box = $('nota');
+    const seguia = auto; off(); auto = seguia; const x = X[e], N = x.q.length, g = x.q.map((_, k) => good(e, k)), n = g.filter(Boolean).length, box = $('nota');
     $('preg').hidden = true; box.hidden = false; box.replaceChildren();
     const el = (t, s, c) => { const z = document.createElement(t); z.textContent = s; if (c) z.className = c; return z };
     const btn = (s, f, c) => { const b = el('button', s, c); b.onclick = f; return b };
@@ -76,14 +87,14 @@ const Hablar = (() => {
     x.q.forEach(([s, ask], k) => {
       if (g[k]) return; const d = el('div', '', 'no'), t = ans(e, k);
       d.append(el('p', ask ? `${s} ${ask}` : s, 'mut'), el('p', t || 'Sin responder', 'd'), el('p', full(e, k), 'c'));
-      const f = el('div', '', 'row act'); f.append(btn('Repetir', () => { write(e, k, ''); go(e, k) }));
+      const f = el('div', '', 'row act'); f.append(btn('Repetir', () => { write(e, k, ''); auto = !!SR; go(e, k) }));
       if (t) f.append(btn('La dije bien', () => { const o = doc(e); Sync.put('ans/e' + (e + 1), { a: o.a, ok: { ...o.ok, [k]: true } }); grade() }));
       d.append(f); box.append(d);
     });
     const f = el('div', '', 'row act');
     if (e < X.length - 1) f.append(btn('Siguiente ejercicio', () => { go(e + 1, first(e + 1)); scrollTo(0, 0) }, 'go'));
     const malas = x.q.map((_, k) => k).filter(k => !g[k]);
-    if (malas.length) f.append(btn('Repetir todas las malas', () => { const o = doc(e), a = { ...o.a }; malas.forEach(k => delete a[k]); Sync.put('ans/e' + (e + 1), { a, ok: o.ok || {} }); go(e, malas[0]); scrollTo(0, 0) }));
+    if (malas.length) f.append(btn('Repetir todas las malas', () => { const o = doc(e), a = { ...o.a }; malas.forEach(k => delete a[k]); Sync.put('ans/e' + (e + 1), { a, ok: o.ok || {} }); auto = !!SR; go(e, malas[0]); scrollTo(0, 0) }));
     f.append(btn('Copiar mis respuestas', async ev => {
       const t = `Ejercicio ${e + 1}. ${x.t} (${n}/${N})\n` + x.q.map(([s, ask], k) => `${k + 1}. ${s}${ask ? ' [' + ask + ']' : ''}\n   Dije: ${ans(e, k) || '(sin responder)'}`).join('\n');
       try { await navigator.clipboard.writeText(t); ev.target.textContent = 'Copiado' } catch { ev.target.textContent = 'No se pudo copiar' }
@@ -103,12 +114,12 @@ const Hablar = (() => {
   }
   function bind() {
     if (!SR) { $('mic').hidden = true; aviso('Este navegador no tiene micrófono para escribir. Abre la página en Google Chrome, o usa el micrófono del teclado.') }
-    else aviso('Si el micrófono entendió mal una palabra, corrígela en el cuadro.');
-    $('mic').onclick = () => { if (on) return stop(); on = true; look(); aviso('Te escucho. Habla en inglés.'); try { rec ? rec.stop() : listen() } catch { on = false; look() } };
+    else aviso('Puedes repetir cada frase las veces que quieras: la última es la que cuenta.');
+    $('mic').onclick = () => on ? stop() : take();
     $('sig').onclick = () => q < X[e].q.length - 1 ? go(e, q + 1) : grade();
     $('ant').onclick = () => q ? go(e, q - 1) : e && go(e - 1, X[e - 1].q.length - 1);
-    $('bor').onclick = () => { write(e, q, ''); $('resp').value = ''; prog() };
-    $('resp').oninput = () => write(e, q, $('resp').value);
+    $('bor').onclick = () => { if (on) return take(); write(e, q, ''); $('resp').value = ''; prog(); look() };
+    $('resp').oninput = () => { if (on) off(); write(e, q, $('resp').value); look() };
     $('resp').onchange = prog;
     $('sel').onchange = () => { const i = +$('sel').value; go(i, first(i)) };
     $('cal').onclick = grade;
@@ -116,9 +127,9 @@ const Hablar = (() => {
   async function open() {
     if (X) return;
     loading ??= fetch('ejercicios.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json() }).then(x => {
-      X = x; traer(); bind(); const i = X.findIndex((z, n) => cnt(n) < z.q.length); e = Math.max(0, i); q = first(e); draw();
+      X = x; traer(); bind(); const i = X.findIndex((z, n) => cnt(n) < z.q.length); e = Math.max(0, i); q = first(e); draw(); look();
     }).catch(() => { loading = null; aviso('No se pudieron cargar los ejercicios. Revisa tu internet y recarga.') });
     return loading;
   }
-  return { open, stop, refresh() { if (!X || !$('nota').hidden) return; prog(); if (document.activeElement !== $('resp')) $('resp').value = doc(e).a[q] || '' } };
+  return { open, stop() { if (X) stop() }, refresh() { if (!X || on || !$('nota').hidden) return; prog(); look(); if (document.activeElement !== $('resp')) $('resp').value = doc(e).a[q] || '' } };
 })();
