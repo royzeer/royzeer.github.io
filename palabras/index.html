@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mis palabras de inglés</title>
+<title>Mi inglés</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b4f8a">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png">
@@ -29,8 +29,8 @@ nav button[aria-pressed=true]{color:var(--ink);border-color:var(--ac);font-weigh
 #est{margin-top:10px;justify-content:space-between}#note{font-size:14px;color:var(--soft)}#est button{min-height:36px;font-size:14px}[hidden]{display:none!important}
 #caja{background:var(--fill);padding:18px;border-radius:6px;margin-top:10px}#caja ol{padding-left:20px;margin:8px 0 14px}#caja li{padding:4px 0}#err{min-height:24px}
 </style>
-<header><h1>Mis palabras de inglés</h1>
-<nav aria-label="Secciones"><button data-v="hoy">Hoy</button><button data-v="rep">Repaso</button><button data-v="cua">Cuaderno</button><button data-v="lis">Mis palabras</button></nav>
+<header><h1>Mi inglés</h1>
+<nav aria-label="Secciones"><button data-v="hoy">Hoy</button><button data-v="rep">Repaso</button><button data-v="hab">Hablar</button><button data-v="cua">A mano</button><button data-v="lis">Mis palabras</button></nav>
 <div class="row" id="est"><p id="note" aria-live="polite">Cargando...</p><button id="con" hidden>Conectar con GitHub</button><button id="des" hidden>Desconectar</button></div>
 <form id="caja" hidden><p>Se hace una sola vez en cada dispositivo.</p><ol><li><a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Mis%20palabras" target="_blank" rel="noopener">Crea tu llave en GitHub</a>. Deja marcado solo <strong>gist</strong>, en Expiration elige cuánto dura y pulsa Generate token.</li><li>Copia la llave y pégala aquí.</li></ol><input type="text" name="username" value="mis-palabras" autocomplete="username" hidden><label for="llave">Llave de GitHub</label><div class="row"><input id="llave" type="password" autocomplete="current-password" placeholder="ghp_..." style="flex:1 1 220px"><button class="go">Conectar</button></div><p id="err" aria-live="polite"></p><p class="mut">Es como una contraseña: no se la pases a nadie. Solo queda guardada en este dispositivo.</p></form></header>
 <style>
@@ -57,7 +57,22 @@ label{display:block;font-weight:500;margin-bottom:6px}
 .model{background:var(--fill);padding:16px 18px;border-radius:6px;font-size:18px;margin:12px 0}
 </style>
 <main id="m"></main>
+<style>
+#h select{width:100%;min-height:46px;padding:0 10px;font:inherit;color:inherit;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+#h .s{font:400 clamp(25px,5.4vw,34px)/1.3 Literata,Georgia,serif;margin:10px 0 6px;overflow-wrap:anywhere}
+#h .ask{font-size:20px;font-weight:600;color:var(--ac)}.cj{background:var(--fill);border-radius:6px;padding:12px 14px;margin-top:12px}
+#h textarea{font-size:19px;resize:vertical}#h label{margin-top:22px}
+#mic{display:flex;align-items:center;gap:10px;min-height:56px}#mic svg{width:22px;height:22px}#mic[aria-pressed=true]{background:light-dark(#b3261e,#f2a29c);border-color:transparent}
+#live{min-height:26px;color:var(--soft);font-style:italic;margin-top:6px}.no{padding:14px 0;border-bottom:1px solid var(--line)}.no .d{text-decoration:line-through;color:var(--soft)}.no .c{font-weight:600;color:var(--ac);font-size:18px}
+</style>
+<main id="h" hidden><select id="sel" aria-label="Ejercicio"></select><div class="bar" style="margin-bottom:20px"><i id="pb" style="width:0%"></i></div>
+<div id="preg"><p class="mut" id="part"></p><p id="ins"></p><p class="cj" id="mod" lang="en"></p><p class="cj" id="bank" lang="en"></p><p class="s" id="s"></p><p class="ask" id="ask"></p>
+<label for="resp">Tu respuesta</label><textarea id="resp" rows="2" lang="en" spellcheck="false" autocomplete="off"></textarea><p id="live" aria-live="polite"></p>
+<div class="row act"><button id="mic" class="go" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="ml">Hablar</span></button><button id="sig">Siguiente</button><button id="ant">Anterior</button><button id="bor">Borrar</button></div>
+<p class="mut act" id="aviso" aria-live="polite"></p><div class="row act"><button id="cal">Calificar este ejercicio</button></div></div>
+<div id="nota" hidden></div></main>
 <script src="sync.js"></script>
+<script src="hablar.js"></script>
 <script>
 {
 let W=[];
@@ -103,7 +118,7 @@ const w=B[q[0]];return `<p class="mut">${q.length} por repasar</p><p class="def"
 cua(){const c=C[cd];return `<div class="row top"><span>Tema ${cd+1} de ${C.length}</span><span class="row"><button id="cp">Anterior</button><button id="cn">Siguiente</button></span></div><h2 class="act">${esc(c[0])}</h2><p>${esc(c[2])}</p><p class="model" lang="en">${esc(c[1])}</p><h3>1. Copia el ejemplo y completa estas frases a mano</h3><ol class="ex" lang="en">${c[3].map(e=>`<li>${esc(e[0])}${keys?`<br><span class="ans">${esc(e[1])}</span>`:""}</li>`).join("")}</ol><button id="keys">${keys?"Ocultar respuestas":"Ya terminé, ver respuestas"}</button><h3>2. Ahora sobre ti</h3><p>${esc(c[4])}</p><h3>3. Corrección</h3><p>Léelas en voz alta, tómale una foto a la hoja y pide que te la corrijan.</p>`},
 lis(){const k=idx().filter(i=>S[i]).reverse();return `<h3><label for="falta">¿Qué quisiste decir y no supiste cómo?</label></h3><p class="mut">Escríbelo en español. Queda guardado para que lo busques o lo preguntes después.</p><div class="row act"><input id="falta" value="${esc(D.falta)}" placeholder="Por ejemplo: me quedé dormido" style="flex:1 1 220px"><button class="go" id="add">Guardar</button></div>${F.map(f=>`<div class="it"><span>${esc(f.t)}</span><button data-del="${esc(f.id)}">Quitar</button></div>`).join("")}<h3>${k.length} palabras aprendidas</h3><p class="mut">${fresh().length} listas para aprender</p>${k.length?k.map(i=>`<div class="it"><span lang="en"><strong>${esc(B[i][0])}</strong><br>${esc(S[i].mine||B[i][2])}</span><span>repaso ${esc(String(S[i].due).slice(5).split("-").reverse().join("/"))}</span></div>`).join(""):`<p class="mut">Aquí irán apareciendo con la frase que escribas.</p>`}`}};
 function draw(){document.querySelectorAll("nav button").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.v===v);if(b.dataset.v==="rep")b.textContent="Repaso"+(due().length?" ("+due().length+")":"")});
-const a=document.activeElement?.id;m.innerHTML=ready?V[v]():"";if(ready){const q=v==="rep"?due()[0]:fresh()[0];if(q&&rec(q))Promise.resolve(pack(Math.floor(+q.slice(1)/10))).catch(()=>{})}if(a==="mine"||a==="falta"){const e=$(a);if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}}
+const a=document.activeElement?.id;m.hidden=v==="hab";$("h").hidden=v!=="hab";m.innerHTML=ready&&V[v]?V[v]():"";if(ready){const q=v==="rep"?due()[0]:fresh()[0];if(q&&rec(q))Promise.resolve(pack(Math.floor(+q.slice(1)/10))).catch(()=>{})}if(a==="mine"||a==="falta"){const e=$(a);if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}}
 function learn(st,known){const i=fresh()[0],x={first:known?"antes":day(),stage:st,due:day(GAP[st]),mine:(D.mine||"").trim()};S[i]=x;D.mine="";es=false;put("words/"+i,x);draw();scrollTo(0,0);}
 function grade(ok){const i=due()[0],o=S[i],st=ok?Math.min(o.stage+1,GAP.length-1):0,x={first:o.first,stage:st,due:day(GAP[st]),mine:o.mine||""};S[i]=x;show=false;put("words/"+i,x);draw();scrollTo(0,0)}
 const cfg=()=>put("cfg/main",{n,cd});
@@ -116,15 +131,16 @@ put("faltan/"+Date.now(),{t,d:day()});D.falta="";read();return draw()}
 if(b.dataset.del){put("faltan/"+b.dataset.del,null);read();return draw()}
 if(A[b.id]){A[b.id]();draw()}};
 m.oninput=e=>{if(e.target.id)D[e.target.id]=e.target.value};
-document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(b){v=b.dataset.v;show=false;draw()}};
+document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(b){v=b.dataset.v;show=false;draw();v==="hab"?Hablar.open():Hablar.stop()}};
 function read(){S=Object.fromEntries(Sync.all("words"));F=Sync.all("faltan").sort((a,b)=>a[0]-b[0]).map(([id,x])=>({id,t:x.t}));const c=Sync.get("cfg/main");if(c){n=Number(c.n)||10;cd=Math.min(C.length-1,Number(c.cd)||0)}}
 const TXT={local:"Tu avance solo está en este dispositivo.",sincronizando:"Guardando...",guardado:"Guardado en tu GitHub.",sinred:"Sin internet. Se guardará cuando vuelva.",error:"GitHub no respondió. Se intentará otra vez.",llave:"La llave venció. Conéctate otra vez."};
 function state(s){say(TXT[s]);$("con").hidden=Sync.connected();$("des").hidden=!Sync.connected()}
 $("con").onclick=()=>{$("caja").hidden=!$("caja").hidden};
 $("des").onclick=()=>Sync.disconnect();
 $("caja").onsubmit=async e=>{e.preventDefault();const k=$("llave").value.trim();if(!k){$("err").textContent="Pega la llave primero.";return}
-$("err").textContent="Conectando...";if(await Sync.connect(k)){$("llave").value="";$("err").textContent="";$("caja").hidden=true;read();draw()}else $("err").textContent="No funcionó. Revisa que la copiaste completa y que tiene el permiso gist."};
+$("err").textContent="Conectando...";if(await Sync.connect(k)){$("llave").value="";$("err").textContent="";$("caja").hidden=true;read();draw();Hablar.refresh()}else $("err").textContent="No funcionó. Revisa que la copiaste completa y que tiene el permiso gist."};
+if(location.hash.startsWith("#avance=")){v="hab";Hablar.open()}
 fetch("palabras.json",{cache:"no-cache"}).then(x=>{if(!x.ok)throw 0;return x.json()}).then(w=>{W=w;base=w.map((x,i)=>(B["w"+i]=x,"w"+i));read();ready=true;draw();
-return Sync.start(()=>{read();draw()},state)}).catch(()=>say("No se pudieron cargar las palabras. Revisa tu internet y recarga."));
+return Sync.start(()=>{read();draw();Hablar.refresh()},state)}).catch(()=>say("No se pudieron cargar las palabras. Revisa tu internet y recarga."));
 }
 </script></body></html>
